@@ -13,7 +13,7 @@ Build-Kontingente; die aktuellen Grenzen stehen unter <https://expo.dev/pricing>
 Alle folgenden Befehle laufen in diesem Ordner:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app\app"
+Set-Location "C:\Users\sagoo\OneDrive\workspace\laverda-app\app"
 npm run eas -- --version
 ```
 

@@ -47,7 +47,7 @@ Die zusätzlichen Helferprüfungen in `app/tests/local-tools.ps1` testen auch de
 Öffne PowerShell im Projektverzeichnis und führe aus:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app"
+Set-Location "C:\Users\sagoo\OneDrive\workspace\laverda-app"
 powershell -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 Start
 ```
 
@@ -86,7 +86,7 @@ damit nicht getestet.
 Aus dem Projektstamm, nachdem `local.ps1 Start` API und MariaDB gestartet hat:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app"
+Set-Location "C:\Users\sagoo\OneDrive\workspace\laverda-app"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 SetPassword
 ```
 
