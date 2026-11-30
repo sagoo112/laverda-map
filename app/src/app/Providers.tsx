@@ -10,6 +10,8 @@ import {
 } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import AuthGate from "../features/auth/AuthGate";
+import { AuthProvider } from "../features/auth/AuthProvider";
 import { PlacesProvider } from "../features/places/PlacesProvider";
 
 export default function Providers({ children }: { children: ReactNode }) {
@@ -33,7 +35,11 @@ export default function Providers({ children }: { children: ReactNode }) {
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
           <LanguageProvider>
-            <PlacesProvider>{children}</PlacesProvider>
+            <AuthProvider>
+              <AuthGate>
+                <PlacesProvider>{children}</PlacesProvider>
+              </AuthGate>
+            </AuthProvider>
           </LanguageProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

@@ -7,12 +7,14 @@ import PlacesStatus from "../places/PlacesStatus";
 import { Button, Icon, TextAction } from "../../shared/ui";
 import { colors, space, ui } from "../../shared/theme";
 import { openWebsite } from "../../shared/links";
+import { useAuth } from "../auth/AuthProvider";
 import ProposalForm from "./ProposalForm";
 import { contactConfigured, contactEmail } from "./proposal";
 import { prepareEmail } from "./mail";
 
 export default function ClubScreen() {
   const { t, language, ready, setLanguage, saveFailed } = useLanguage();
+  const { signOut } = useAuth();
   const { places, source, sourceReady, setSource } = usePlaces();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
@@ -142,6 +144,7 @@ export default function ClubScreen() {
           />
         </View>
         <PlacesStatus />
+        <Button title={t("Sign out")} secondary onPress={() => void signOut()} />
       </View>
       <View style={ui.section}>
         <Pressable

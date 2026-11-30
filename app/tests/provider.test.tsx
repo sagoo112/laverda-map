@@ -64,7 +64,7 @@ test("local data opens without a network request and switching sources persists 
 
   await user.press(screen.getByRole("button", { name: "Switch source" }));
   expect(await screen.findByText("Fresh public entry")).toBeTruthy();
-  expect(request).toHaveBeenCalledWith("/api/v1/public/laverda/places", {
+  expect(request).toHaveBeenCalledWith("/api/v1/tenants/laverda/places", {
     signal: expect.anything(),
   });
   await waitFor(async () => expect(await AsyncStorage.getItem(placesSourceKey)).toBe("api"));

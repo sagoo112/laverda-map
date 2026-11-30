@@ -12,11 +12,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "./AuthProvider";
 import { API_URL } from "../../shared/api";
+import { useLanguage } from "../../shared/languageContext";
 import { Button } from "../../shared/ui";
 import { colors, space, ui } from "../../shared/theme";
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const auth = useAuth();
+  const { t } = useLanguage();
   const [password, setPassword] = useState("");
   const insets = useSafeAreaInsets();
   const submit = () => {
@@ -58,36 +60,36 @@ export default function AuthGate({ children }: { children: ReactNode }) {
               source={require("../../../assets/laverda-logo.jpg")}
               style={{ width: 150, height: 90, marginBottom: space.xl }}
               resizeMode="contain"
-              accessibilityLabel="Laverda logo"
+              accessibilityLabel={t("Laverda logo")}
             />
             <Text accessibilityRole="header" style={ui.title}>
-              Welcome to Laverda
+              {t("Welcome to Laverda")}
             </Text>
-            <Text style={ui.body}>Enter the club password to access the directory.</Text>
+            <Text style={ui.body}>{t("Enter the club password to access the directory.")}</Text>
             {auth.state === "checking" ? (
-              <ActivityIndicator accessibilityLabel="Checking access" color={colors.accent} />
+              <ActivityIndicator accessibilityLabel={t("Checking access")} color={colors.accent} />
             ) : (
               <View style={{ gap: space.md }}>
                 {auth.error && (
                   <Text accessibilityRole="alert" style={ui.body}>
-                    {auth.error}
+                    {t(auth.error)}
                   </Text>
                 )}
                 {auth.state === "locked" ? (
                   <>
-                    <Button title="Verify access" onPress={auth.retry} />
-                    <Button secondary title="Sign out" onPress={() => void auth.signOut()} />
+                    <Button title={t("Verify access")} onPress={auth.retry} />
+                    <Button secondary title={t("Sign out")} onPress={() => void auth.signOut()} />
                   </>
                 ) : (
                   <>
                     {!API_URL && (
                       <Text style={ui.caption}>
-                        An API address must be configured before signing in.
+                        {t("An API address must be configured before signing in.")}
                       </Text>
                     )}
-                    <Text style={ui.caption}>Club password</Text>
+                    <Text style={ui.caption}>{t("Club password")}</Text>
                     <TextInput
-                      accessibilityLabel="Club password"
+                      accessibilityLabel={t("Club password")}
                       secureTextEntry
                       autoCapitalize="none"
                       autoCorrect={false}
@@ -108,12 +110,12 @@ export default function AuthGate({ children }: { children: ReactNode }) {
                       }}
                     />
                     <Button
-                      title={auth.busy ? "Signing in…" : "Sign in"}
+                      title={t(auth.busy ? "Signing in…" : "Sign in")}
                       disabled={!API_URL || !password || auth.busy}
                       onPress={submit}
                     />
                     <Text style={ui.caption}>
-                      Access is checked by the server. An internet connection is required.
+                      {t("Access is checked by the server. An internet connection is required.")}
                     </Text>
                   </>
                 )}

@@ -9,6 +9,30 @@ const german: Readonly<Record<string, string>> = {
   Settings: "Einstellungen",
   Language: "Sprache",
   "Laverda logo": "Laverda-Logo",
+  "Welcome to Laverda": "Willkommen bei Laverda",
+  "Enter the club password to access the directory.":
+    "Gib das Clubpasswort ein, um das Verzeichnis zu öffnen.",
+  "Checking access": "Zugang wird geprüft",
+  "Verify access": "Zugang prüfen",
+  "Sign out": "Abmelden",
+  "An API address must be configured before signing in.":
+    "Für die Anmeldung muss eine API-Adresse eingerichtet sein.",
+  "Club password": "Clubpasswort",
+  "Signing in…": "Anmeldung läuft…",
+  "Sign in": "Anmelden",
+  "Access is checked by the server. An internet connection is required.":
+    "Der Server prüft den Zugang. Dafür brauchst du eine Internetverbindung.",
+  "Saved sign-in could not be removed. Please check device storage.":
+    "Die gespeicherte Anmeldung konnte nicht entfernt werden. Prüfe den Gerätespeicher.",
+  "Connect to the API to verify your access, then try again.":
+    "Verbinde dich mit der API und versuche die Zugangsprüfung erneut.",
+  "Saved sign-in could not be read. Please sign in again.":
+    "Die gespeicherte Anmeldung konnte nicht gelesen werden. Melde dich erneut an.",
+  "Incorrect club password.": "Das Clubpasswort ist falsch.",
+  "Too many attempts. Please try again in 15 minutes.":
+    "Zu viele Versuche. Probiere es in 15 Minuten erneut.",
+  "Sign-in failed. Check the API connection and try again.":
+    "Die Anmeldung ist fehlgeschlagen. Prüfe die API-Verbindung und versuche es erneut.",
   "For the love of Laverda.": "Aus Liebe zu Laverda.",
   "People, places and knowledge that keep our motorcycles on the road.":
     "Menschen, Orte und Wissen, die unsere Motorräder auf der Strasse halten.",

@@ -91,7 +91,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     retry: (attempt, error) => attempt < 1 && !(error instanceof ApiError && error.status < 500),
     queryFn: async ({ signal }): Promise<Snapshot> => {
       const entries = parseEntries(
-        await requestJson("/api/v1/public/" + TENANT + "/places", { signal }),
+        await requestJson("/api/v1/tenants/" + TENANT + "/places", { signal }),
       ).filter((entry) => entry.visibility === "public");
       return { entries, fetchedAt: new Date().toISOString() };
     },

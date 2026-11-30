@@ -3,6 +3,7 @@ import { AppState, Pressable, Text, TextInput } from "react-native";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as SecureStore from "expo-secure-store";
+import Providers from "../src/app/Providers";
 import { AuthProvider, useAuth } from "../src/features/auth/AuthProvider";
 import AuthGate from "../src/features/auth/AuthGate";
 import { ApiError, requestJson } from "../src/shared/api";
@@ -23,7 +24,14 @@ jest.mock("expo-secure-store", () => ({
   deleteItemAsync: jest.fn(),
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: "private",
 }));
+jest.mock("@react-native-community/netinfo", () => ({
+  addEventListener: jest.fn(() => () => {}),
+}));
+jest.mock("react-native-gesture-handler", () => ({
+  GestureHandlerRootView: jest.requireActual("react-native").View,
+}));
 jest.mock("react-native-safe-area-context", () => ({
+  SafeAreaProvider: jest.requireActual("react-native").View,
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 const request = jest.mocked(requestJson);
@@ -69,6 +77,16 @@ beforeEach(() => {
 afterEach(async () => {
   await cleanup();
   clients.splice(0).forEach((client) => client.clear());
+});
+test("the app entry point displays the password gate before mounting the directory", async () => {
+  await render(
+    <Providers>
+      <Content />
+    </Providers>,
+  );
+  expect(await screen.findByLabelText("Club password")).toBeTruthy();
+  expect(screen.queryByText("Protected directory")).toBeNull();
+  expect(request).not.toHaveBeenCalled();
 });
 test("incorrect password never unlocks or persists credentials", async () => {
   request.mockRejectedValue(new ApiError(401));

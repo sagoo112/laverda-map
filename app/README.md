@@ -4,7 +4,7 @@ Expo SDK 57, React Native 0.86, React 19 und TypeScript.
 
 ## Funktionen
 
-- Die Play-Store-Testversion öffnet das Verzeichnis ohne Anmeldung mit mitgelieferten Daten.
+- Die App öffnet das Verzeichnis nach der Anmeldung mit dem Clubpasswort. Standardmässig lädt sie die mitgelieferten Daten.
 - Explore mit Karte/Liste, gemeinsamer Suche, Filtern, Favoriten und optionaler Entfernungssortierung.
 - Club-Marker verwenden das Laverda-Logo; andere Kategorien behalten ihre eigenen Symbole. Nur tatsächliche/ungefähre Zielorte erhalten Marker; Länderzentren und Online-Ressourcen bleiben in der Liste.
 - Resources für Blogs, Foren und Register; Club-Seite mit Kontakt und Eintragsvorschlägen.
@@ -49,7 +49,7 @@ Ohne Kontaktadresse steht sichtbar `kontakt@example.org`. Der Mail-Entwurf hat d
 
 ## Datenquelle
 
-Unter **Club → Settings → Use online API** lässt sich zwischen der lokalen `places.json` und der API umschalten. Standard ist die lokale Liste. Für den Online-Modus muss die [Leseroute auf der API freigegeben](../api/README.md#online-modus-der-play-store-testversion) sein. Bei fehlender Verbindung lässt sich jederzeit auf die lokale Liste zurückschalten.
+Die Anmeldung und die Prüfung gespeicherter Sitzungen benötigen eine Verbindung zur API und ein [eingerichtetes Clubpasswort](../api/README.md#clubpasswort-einrichten). Nach der Anmeldung lässt sich unter **Club → Settings → Use online API** zwischen der lokalen `places.json` und der geschützten API umschalten. Standard ist die lokale Liste.
 
 Die mitgelieferte `src/data/places.json` entsteht aus den Einträgen mit `visibility=public` in `api/places.json`. Nach redaktionellen Änderungen `npm.cmd run data:generate` ausführen und einen neuen App-Build erstellen. Die App speichert Favoriten-IDs und die Quellenwahl auf dem Gerät. API-Antworten bleiben im Arbeitsspeicher.
 
@@ -83,6 +83,6 @@ src/shared/            HTTP-Client, Designsystem und sichere Links
 npm.cmd run local -- Verify
 ```
 
-`Verify` bündelt TypeScript, Lint, Tests, Formatierung, Expo-Paketprüfung und Bundle-Export. `npm.cmd run local -- Snapshot` aktualisiert die mitgelieferte Ortsliste. Für den optionalen Live-Vertragstest der geschützten API müssen `LAVERDA_TEST_API_URL` und ein kurzlebiges `LAVERDA_TEST_TOKEN` für eine frisch importierte Testdatenbank gesetzt sein. Komponentenprüfungen verwenden Ersatzmodule für native Funktionen. Der Maestro-Smoke-Test löscht den Zustand der Testinstallation und prüft die lokale Liste.
+`Verify` bündelt TypeScript, Lint, Tests, Formatierung, Expo-Paketprüfung und Bundle-Export. `npm.cmd run local -- Snapshot` aktualisiert die mitgelieferte Ortsliste. Für den optionalen Live-Vertragstest der geschützten API müssen `LAVERDA_TEST_API_URL` und ein kurzlebiges `LAVERDA_TEST_TOKEN` für eine frisch importierte Testdatenbank gesetzt sein. Komponentenprüfungen verwenden Ersatzmodule für native Funktionen. Der Maestro-Smoke-Test löscht den Zustand der Testinstallation, meldet sich mit `CLUB_PASSWORD` an und prüft die lokale Liste. Verwende dafür das Passwort der Testumgebung.
 
 Sicherheitsstand der npm-Abhängigkeiten am 18.11.2026: kompatible Updates für `shell-quote` und `zod` sind enthalten. `npm audit` meldet weiterhin 6 moderate und 62 hohe Meldungen im Abhängigkeitsbaum, keine kritische. Die angebotenen umfassenden Fixes enthalten inkompatible Expo-/React-Native-Downgrades; diese wurden nicht erzwungen. Vor einer Veröffentlichung erneut prüfen und mit einem unterstützten SDK-Upgrade abarbeiten. Erfolgreiche Funktionstests bedeuten keinen vollständig bereinigten Sicherheits-Audit.

@@ -28,6 +28,7 @@ jest.mock("../src/shared/api", () => ({
   requestJson: jest.fn(),
 }));
 jest.mock("../src/features/club/mail", () => ({ prepareEmail: jest.fn() }));
+jest.mock("../src/features/auth/AuthProvider", () => ({ useAuth: () => ({ signOut: jest.fn() }) }));
 jest.mock("@react-navigation/native", () => ({ useFocusEffect: () => {} }));
 let mockMapAvailable = false;
 jest.mock("../src/features/places/PlacesMap", () => {
@@ -119,10 +120,9 @@ test("a shared map marker offers both entries and opens the chosen details", asy
     await user.press(screen.getByRole("button", { name: "Close place details" }));
   }
 });
-test("local directory supports search and saved filtering without signing in", async () => {
+test("local directory supports search and saved filtering", async () => {
   const user = userEvent.setup();
   await mount(<ExploreScreen />);
-  expect(screen.queryByText(/password/i)).toBeNull();
   await user.press(screen.getByRole("button", { name: "List view" }));
   await user.type(screen.getByLabelText("Search places"), "Ibach");
   const name = "LAVERDA Club Schweiz - LCS (CH)";
