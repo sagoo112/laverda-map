@@ -1,3 +1,4 @@
+import { LanguageProvider, languageKey } from "../src/shared/languageContext";
 import React from "react";
 import {
   cleanup,
@@ -211,4 +212,28 @@ test("Club settings switch from local data to the API and back", async () => {
   await waitFor(() => expect(requestJson).toHaveBeenCalledTimes(1));
   await fireEvent(onlineSwitch, "valueChange", false);
   expect(screen.getByText("Using local places.json")).toBeTruthy();
+});
+
+test("switches to German and restores the language after reopening", async () => {
+  const user = userEvent.setup();
+  const content = (
+    <LanguageProvider>
+      <ClubScreen />
+      <ExploreScreen />
+      <ResourcesScreen />
+    </LanguageProvider>
+  );
+  const first = await mount(content);
+  expect(screen.getByRole("header", { name: "Explore" })).toBeTruthy();
+  await user.press(await screen.findByRole("button", { name: "Deutsch", disabled: false }));
+  expect(screen.getByRole("header", { name: "Entdecken" })).toBeTruthy();
+  expect(screen.getByRole("header", { name: "Ressourcen" })).toBeTruthy();
+  expect(screen.getByLabelText("Orte suchen")).toBeTruthy();
+  await waitFor(async () => expect(await AsyncStorage.getItem(languageKey)).toBe("de"));
+  await first.unmount();
+  await mount(content);
+  expect(await screen.findByRole("header", { name: "Entdecken" })).toBeTruthy();
+  await user.press(await screen.findByRole("button", { name: "English", disabled: false }));
+  expect(screen.getByRole("header", { name: "Explore" })).toBeTruthy();
+  await waitFor(async () => expect(await AsyncStorage.getItem(languageKey)).toBe("en"));
 });

@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { useEffect, useMemo, useRef } from "react";
 import { View, StyleSheet, Platform, Text, Image } from "react-native";
 import Constants from "expo-constants";
@@ -21,6 +22,7 @@ const MARKER_SIZE = 38;
 const MARKER_BORDER = 2;
 const LOGO_DIAMETER = MARKER_SIZE - 2 * MARKER_BORDER;
 export default function PlacesMap({ places, fitRevision, onSelect, onShowList }: PlacesMapProps) {
+  const { t } = useLanguage();
   const map = useRef<MapView>(null);
   const ready = useRef(false);
   const groups = useMemo(() => groupMapPlaces(places), [places]);
@@ -41,11 +43,11 @@ export default function PlacesMap({ places, fitRevision, onSelect, onShowList }:
   if (!MAP_AVAILABLE) {
     return (
       <View style={ui.content}>
-        <Text style={ui.heading}>The directory is ready.</Text>
+        <Text style={ui.heading}>{t("The directory is ready.")}</Text>
         <Text style={ui.body}>
-          The map is not configured in this build. All places are available in the list.
+          {t("The map is not configured in this build. All places are available in the list.")}
         </Text>
-        <Button title="Browse places" onPress={onShowList} secondary />
+        <Button title={t("Browse places")} onPress={onShowList} secondary />
       </View>
     );
   }
@@ -80,6 +82,7 @@ function PlaceMarker({
   group: MappablePlace[];
   onSelect: PlacesMapProps["onSelect"];
 }) {
+  const { t } = useLanguage();
   const marker = useRef<MapMarker>(null);
   const [place] = group;
   const club = place.type === "club";
@@ -89,8 +92,8 @@ function PlaceMarker({
     <Marker
       ref={marker}
       coordinate={mapCoordinate(place)}
-      title={grouped ? `${group.length} places here` : place.name}
-      description={place.address ?? category.label}
+      title={grouped ? t("{count} places here", { count: group.length }) : place.name}
+      description={place.address ?? t(category.label)}
       zIndex={club ? 2 : 1}
       onPress={(event) => {
         event.stopPropagation();
@@ -106,7 +109,7 @@ function PlaceMarker({
               resizeMode="contain"
               resizeMethod="resize"
               fadeDuration={0}
-              accessibilityLabel="Laverda club"
+              accessibilityLabel={t("Laverda club")}
               onLoad={Platform.OS === "android" ? () => marker.current?.redraw() : undefined}
             />
           ) : (

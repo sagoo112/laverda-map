@@ -1,3 +1,4 @@
+import { useLanguage } from "./languageContext";
 import React, { type ComponentProps } from "react";
 import {
   ActivityIndicator,
@@ -72,19 +73,21 @@ export function TextAction({
   onPress,
   busy = false,
   selected = false,
+  disabled = false,
 }: {
   title: string;
   icon?: IconName;
   onPress: () => void;
   busy?: boolean;
   selected?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ busy, disabled: busy, selected }}
-      disabled={busy}
+      accessibilityState={{ busy, disabled: disabled || busy, selected }}
+      disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [styles.textAction, pressed && styles.dim]}
     >
@@ -110,6 +113,7 @@ export function SearchField({
   placeholder: string;
   testID?: string;
 }) {
+  const { t } = useLanguage();
   const [focused, setFocused] = React.useState(false);
   return (
     <View style={[styles.search, focused && styles.searchFocused]}>
@@ -129,7 +133,9 @@ export function SearchField({
         returnKeyType="search"
         onSubmitEditing={() => Keyboard.dismiss()}
       />
-      {!!value && <IconButton label="Clear search" icon="close" onPress={() => onChangeText("")} />}
+      {!!value && (
+        <IconButton label={t("Clear search")} icon="close" onPress={() => onChangeText("")} />
+      )}
     </View>
   );
 }

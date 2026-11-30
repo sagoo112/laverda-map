@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, StyleSheet, Text, View } from "react-native";
 import BottomSheet, {
@@ -19,6 +20,7 @@ export default function PlaceDetailsSheet({
   place: Place;
   onClose: () => void;
 }) {
+  const { t, language } = useLanguage();
   const sheet = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ["45%", "90%"], []);
   const { favorites, toggleFavorite, favoritesReady } = usePlaces();
@@ -57,50 +59,50 @@ export default function PlaceDetailsSheet({
     >
       <BottomSheetScrollView contentContainerStyle={styles.content} accessibilityViewIsModal>
         <View style={styles.header}>
-          <Text style={[ui.caption, { flex: 1 }]}>{categories[place.type].label}</Text>
+          <Text style={[ui.caption, { flex: 1 }]}>{t(categories[place.type].label)}</Text>
           <IconButton
-            label={saved ? "Remove from saved" : "Save place"}
+            label={saved ? t("Remove from saved") : t("Save place")}
             icon={saved ? "bookmark" : "bookmark-outline"}
             selected={saved}
             disabled={!favoritesReady}
             onPress={() => toggleFavorite(place.id)}
           />
           <IconButton
-            label={expanded ? "Collapse details" : "Expand details"}
+            label={expanded ? t("Collapse details") : t("Expand details")}
             icon={expanded ? "chevron-down" : "chevron-up"}
             onPress={() => sheet.current?.snapToIndex(expanded ? 0 : 1)}
           />
-          <IconButton label="Close place details" icon="close" onPress={onClose} />
+          <IconButton label={t("Close place details")} icon="close" onPress={onClose} />
         </View>
         <Text accessibilityRole="header" style={ui.heading}>
           {place.name}
         </Text>
-        <Text style={ui.caption}>{locationLabel(place)}</Text>
+        <Text style={ui.caption}>{locationLabel(place, language)}</Text>
         {place.address && <Text style={ui.body}>{place.address}</Text>}
         {place.location?.mode === "approx" && (
           <Text style={styles.notice}>
-            Approximate location. Confirm the address before travelling.
+            {t("Approximate location. Confirm the address before travelling.")}
           </Text>
         )}
         {place.navigationUrl && (
           <Button
-            title="Navigate"
+            title={t("Navigate")}
             icon="directions"
-            onPress={() => void openNavigation(place.navigationUrl!)}
+            onPress={() => void openNavigation(place.navigationUrl!, language)}
           />
         )}
         {place.url && !place.navigationUrl && (
           <Button
-            title="Visit website"
+            title={t("Visit website")}
             icon="open-in-new"
-            onPress={() => void openWebsite(place.url)}
+            onPress={() => void openWebsite(place.url, language)}
           />
         )}
         {place.url && place.navigationUrl && (
           <TextAction
-            title="Visit website"
+            title={t("Visit website")}
             icon="open-in-new"
-            onPress={() => void openWebsite(place.url)}
+            onPress={() => void openWebsite(place.url, language)}
           />
         )}
         {!isOnlineResource(place) && !isMappable(place) && (
@@ -110,9 +112,11 @@ export default function PlaceDetailsSheet({
         )}
         {place.description && <Text style={ui.body}>{place.description}</Text>}
         {place.tags.length > 0 && <Text style={ui.caption}>{place.tags.join(" · ")}</Text>}
-        {place.lastCheckedAt && <Text style={ui.caption}>Last checked {place.lastCheckedAt}</Text>}
+        {place.lastCheckedAt && (
+          <Text style={ui.caption}>{t("Last checked {date}", { date: place.lastCheckedAt })}</Text>
+        )}
         <Text style={ui.caption}>
-          Always confirm opening hours and visiting arrangements before travelling.
+          {t("Always confirm opening hours and visiting arrangements before travelling.")}
         </Text>
       </BottomSheetScrollView>
     </BottomSheet>

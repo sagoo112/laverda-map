@@ -1,11 +1,20 @@
+import { translate, type Language } from "../../shared/language";
 import * as MailComposer from "expo-mail-composer";
 import { Directory, File, Paths } from "expo-file-system";
 import { contactConfigured, contactEmail } from "./proposal";
 
-export async function prepareEmail(subject: string, body: string, json?: string): Promise<void> {
+export async function prepareEmail(
+  subject: string,
+  body: string,
+  json?: string,
+  language: Language = "en",
+): Promise<void> {
   if (!(await MailComposer.isAvailableAsync()))
     throw new Error(
-      "No email app is available. Set up an email account first. Your form remains available.",
+      translate(
+        language,
+        "No email app is available. Set up an email account first. Your form remains available.",
+      ),
     );
   let attachment: File | null = null;
   if (json) {
@@ -19,7 +28,10 @@ export async function prepareEmail(subject: string, body: string, json?: string)
       subject: subject.replace(/[\r\n]/g, " "),
       body:
         (!contactConfigured
-          ? "RECIPIENT NOT CONFIGURED: please add the club email address before sending.\n\n"
+          ? translate(
+              language,
+              "RECIPIENT NOT CONFIGURED: please add the club email address before sending.\n\n",
+            )
           : "") + body,
       isHtml: false,
       attachments: attachment ? [attachment.uri] : [],

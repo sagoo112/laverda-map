@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Button } from "../../shared/ui";
@@ -38,6 +39,7 @@ const fields: {
   },
 ];
 export default function ProposalForm({ onClose }: { onClose: () => void }) {
+  const { t, language } = useLanguage();
   const [form, setForm] = useState<Form>({ ...emptyProposal });
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -63,30 +65,37 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
     } catch (failure) {
       setError(
         failure instanceof Error && !failure.message.startsWith("[")
-          ? failure.message
-          : "Check the required fields, country code, links, date and coordinate ranges.",
+          ? t(failure.message)
+          : t("Check the required fields, country code, links, date and coordinate ranges."),
       );
       return;
     }
     setBusy(true);
     try {
       await prepareEmail(
-        "Laverda entry proposal: " + proposal.entry.name,
-        "Please review this entry before publication.\nFrom: " +
+        t("Laverda entry proposal: ") + proposal.entry.name,
+        t("Please review this entry before publication.\nFrom: ") +
           proposal.sender.name +
           " <" +
           proposal.sender.email +
           ">\n\n" +
-          "A places.json-compatible JSON file is attached. The entry is hidden, pending and unverified until approved.\n\n" +
+          t(
+            "A places.json-compatible JSON file is attached. The entry is hidden, pending and unverified until approved.\n\n",
+          ) +
           proposal.json,
         proposal.json,
+        language,
       );
       Alert.alert(
-        "Email draft opened",
-        "Review the recipient and attachment in your email app, then send it there. Delivery is not confirmed by this app.",
+        t("Email draft opened"),
+        t(
+          "Review the recipient and attachment in your email app, then send it there. Delivery is not confirmed by this app.",
+        ),
       );
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The email draft could not be opened.");
+      setError(
+        failure instanceof Error ? t(failure.message) : t("The email draft could not be opened."),
+      );
     } finally {
       setBusy(false);
     }
@@ -94,19 +103,20 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
   return (
     <View style={[ui.section, { gap: space.md }]}>
       <Text accessibilityRole="header" style={ui.heading}>
-        Suggest a new entry
+        {t("Suggest a new entry")}
       </Text>
       <Text style={ui.body}>
-        Fill in what you know. Required fields have *. Nothing is published automatically. Your
-        contact details appear in the email only, outside the directory JSON.
+        {t(
+          "Fill in what you know. Required fields have *. Nothing is published automatically. Your contact details appear in the email only, outside the directory JSON.",
+        )}
       </Text>
-      <Text style={ui.caption}>Entry type</Text>
+      <Text style={ui.caption}>{t("Entry type")}</Text>
       <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>
         {placeTypes.map((type) => (
           <Pressable
             key={type}
             accessibilityRole="button"
-            accessibilityLabel={categories[type].label}
+            accessibilityLabel={t(categories[type].label)}
             accessibilityState={{ selected: form.type === type }}
             onPress={() => update("type", type)}
             style={{
@@ -115,11 +125,11 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
               backgroundColor: form.type === type ? colors.subtle : colors.surface,
             }}
           >
-            <Text style={ui.body}>{categories[type].label}</Text>
+            <Text style={ui.body}>{t(categories[type].label)}</Text>
           </Pressable>
         ))}
       </ScrollView>
-      <Text style={ui.caption}>Map location</Text>
+      <Text style={ui.caption}>{t("Map location")}</Text>
       <View style={ui.row}>
         {(["none", "exact", "approx"] as const).map((mode) => (
           <Pressable
@@ -133,14 +143,20 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
             }}
           >
             <Text style={ui.body}>
-              {mode === "none" ? "No coordinates" : mode === "exact" ? "Exact" : "Approximate"}
+              {mode === "none"
+                ? t("No coordinates")
+                : mode === "exact"
+                  ? t("Exact")
+                  : t("Approximate")}
             </Text>
           </Pressable>
         ))}
       </View>
-      <Text style={ui.caption}>Include a website or address so the club can verify the entry.</Text>
+      <Text style={ui.caption}>
+        {t("Include a website or address so the club can verify the entry.")}
+      </Text>
       <Button
-        title={advanced ? "Fewer details" : "More details (optional)"}
+        title={advanced ? t("Fewer details") : t("More details (optional)")}
         secondary
         onPress={() => setAdvanced(!advanced)}
       />
@@ -161,10 +177,10 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
         )
         .map((field) => (
           <View key={field.key} style={{ gap: space.xs }}>
-            <Text style={ui.caption}>{field.label}</Text>
+            <Text style={ui.caption}>{t(field.label)}</Text>
             <TextInput
-              accessibilityLabel={field.label}
-              placeholder={field.hint}
+              accessibilityLabel={t(field.label)}
+              placeholder={field.hint && t(field.hint)}
               placeholderTextColor={colors.muted}
               value={form[field.key]}
               onChangeText={(value) => update(field.key, value)}
@@ -197,7 +213,7 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
         </Text>
       )}
       <Button
-        title="Prepare proposal email"
+        title={t("Prepare proposal email")}
         icon="email-outline"
         busy={busy}
         onPress={() => void draft()}
@@ -205,14 +221,14 @@ export default function ProposalForm({ onClose }: { onClose: () => void }) {
       {preview && (
         <>
           <Text style={ui.caption}>
-            Review JSON · select text to copy if no mail app is available
+            {t("Review JSON · select text to copy if no mail app is available")}
           </Text>
           <Text selectable style={[ui.caption, { fontFamily: "monospace" }]}>
             {preview}
           </Text>
         </>
       )}
-      <Button title="Close proposal" secondary onPress={onClose} disabled={busy} />
+      <Button title={t("Close proposal")} secondary onPress={onClose} disabled={busy} />
     </View>
   );
 }

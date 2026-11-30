@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Keyboard, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ import { EmptyState, SearchField } from "../../shared/ui";
 import { space, ui } from "../../shared/theme";
 
 export default function ResourcesScreen() {
+  const { t, language } = useLanguage();
   const { places, loading, refresh, source } = usePlaces();
   const insets = useSafeAreaInsets();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -27,8 +29,8 @@ export default function ResourcesScreen() {
     [resources],
   );
   const results = useMemo(
-    () => filterPlaces(resources, query, category),
-    [resources, query, category],
+    () => filterPlaces(resources, query, category, undefined, language),
+    [resources, query, category, language],
   );
   const selected = results.find((place) => place.id === selectedId);
   const close = useCallback(() => setSelectedId(null), []);
@@ -44,17 +46,17 @@ export default function ResourcesScreen() {
         }}
       >
         <Text accessibilityRole="header" style={ui.title}>
-          Resources
+          {t("Resources")}
         </Text>
-        <Text style={ui.body}>Knowledge from the Laverda community.</Text>
+        <Text style={ui.body}>{t("Knowledge from the Laverda community.")}</Text>
         <SearchField
           value={query}
           onChangeText={(value) => {
             setQuery(value);
             close();
           }}
-          label="Search resources"
-          placeholder="Search blogs, forums and registries"
+          label={t("Search resources")}
+          placeholder={t("Search blogs, forums and registries")}
           testID="resource-search"
         />
         <CategoryFilter
@@ -67,7 +69,10 @@ export default function ResourcesScreen() {
         />
         <View style={{ gap: 2 }}>
           <Text accessibilityLiveRegion="polite" style={ui.caption}>
-            {results.length} independent {results.length === 1 ? "website" : "websites"}
+            {t(
+              results.length === 1 ? "{count} independent website" : "{count} independent websites",
+              { count: results.length },
+            )}
           </Text>
           <PlacesStatus compact />
         </View>
@@ -91,12 +96,12 @@ export default function ResourcesScreen() {
         )}
         ListEmptyComponent={
           <EmptyState
-            title="No resources found"
-            body="Try another keyword or category."
+            title={t("No resources found")}
+            body={t("Try another keyword or category.")}
             action={
               query || category !== "all"
                 ? {
-                    title: "Clear filters",
+                    title: t("Clear filters"),
                     onPress: () => {
                       setQuery("");
                       setCategory("all");

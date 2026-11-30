@@ -1,3 +1,4 @@
+import { LanguageProvider } from "../shared/languageContext";
 import React, { useEffect, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
@@ -31,7 +32,9 @@ export default function Providers({ children }: { children: ReactNode }) {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
-          <PlacesProvider>{children}</PlacesProvider>
+          <LanguageProvider>
+            <PlacesProvider>{children}</PlacesProvider>
+          </LanguageProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -1,9 +1,11 @@
+import { useLanguage } from "../../shared/languageContext";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import * as Location from "expo-location";
 import type { Coordinates } from "./model";
 
 export function useNearby() {
+  const { t } = useLanguage();
   const [origin, setOrigin] = useState<Coordinates | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -15,8 +17,10 @@ export function useNearby() {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (permission.status !== "granted") {
         Alert.alert(
-          "Location is optional",
-          "You can still search every place. Enable location in your device settings to sort nearby destinations.",
+          t("Location is optional"),
+          t(
+            "You can still search every place. Enable location in your device settings to sort nearby destinations.",
+          ),
         );
         return;
       }
@@ -34,8 +38,8 @@ export function useNearby() {
       }
     } catch {
       Alert.alert(
-        "Location unavailable",
-        "Check your device location settings and try again. You can still browse the directory.",
+        t("Location unavailable"),
+        t("Check your device location settings and try again. You can still browse the directory."),
       );
     } finally {
       pending.current = false;

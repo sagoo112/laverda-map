@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { useEffect } from "react";
 import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import BottomSheet, {
@@ -30,6 +31,7 @@ export default function PlaceGroupSheet({
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const { height } = useWindowDimensions();
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -52,9 +54,9 @@ export default function PlaceGroupSheet({
       <BottomSheetScrollView contentContainerStyle={styles.content} accessibilityViewIsModal>
         <View style={ui.row}>
           <Text accessibilityRole="header" style={[ui.heading, { flex: 1 }]}>
-            {places.length} places here
+            {t("{count} places here", { count: places.length })}
           </Text>
-          <IconButton label="Close places at this location" icon="close" onPress={onClose} />
+          <IconButton label={t("Close places at this location")} icon="close" onPress={onClose} />
         </View>
         {places.map((place) => {
           const category = categories[place.type];
@@ -62,13 +64,13 @@ export default function PlaceGroupSheet({
             <Pressable
               key={place.id}
               accessibilityRole="button"
-              accessibilityLabel={`${place.name}, ${category.label}`}
+              accessibilityLabel={`${place.name}, ${t(category.label)}`}
               onPress={() => onSelect(place.id)}
               style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
             >
               <Icon name={category.icon} color={category.color} size={22} />
               <View style={{ flex: 1 }}>
-                <Text style={ui.caption}>{category.label}</Text>
+                <Text style={ui.caption}>{t(category.label)}</Text>
                 <Text style={styles.name}>{place.name}</Text>
               </View>
               <Icon name="chevron-right" size={20} />

@@ -37,7 +37,7 @@ test("details retain checked dates and navigation while save/expand/close stay a
   expect(screen.getByRole("button", { name: "Save place" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Expand details" })).toBeTruthy();
   await user.press(screen.getByRole("button", { name: "Navigate" }));
-  expect(openNavigation).toHaveBeenCalledWith(place.navigationUrl);
+  expect(openNavigation).toHaveBeenCalledWith(place.navigationUrl, "en");
   await user.press(screen.getByRole("button", { name: "Close place details" }));
   expect(close).toHaveBeenCalledTimes(1);
 });
@@ -47,5 +47,5 @@ test("online resources offer a website but never misleading navigation", async (
   await render(<PlaceDetailsSheet place={place} onClose={() => {}} />);
   expect(screen.queryByRole("button", { name: "Navigate" })).toBeNull();
   await user.press(screen.getByRole("button", { name: "Visit website" }));
-  expect(openWebsite).toHaveBeenCalledWith(place.url);
+  expect(openWebsite).toHaveBeenCalledWith(place.url, "en");
 });

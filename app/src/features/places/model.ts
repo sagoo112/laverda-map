@@ -1,3 +1,4 @@
+import { translate, type Language } from "../../shared/language";
 import type { PlaceDto, PlaceType } from "./schema";
 import { googleDirectionsUrl, webUrl } from "../../shared/urls";
 
@@ -64,7 +65,7 @@ export function isOnlineResource(place: Place): boolean {
 export function isMappable(place: Place): place is MappablePlace {
   return !isOnlineResource(place) && !!place.location && place.location.mode !== "country-centroid";
 }
-let regionNames: Intl.DisplayNames | undefined;
+const regionNames: Partial<Record<Language, Intl.DisplayNames>> = {};
 // Keep every seeded country readable on Hermes builds without Intl.DisplayNames.
 // Unknown future codes still work and use platform names where available.
 const countryFallback: Readonly<Record<string, string>> = {
@@ -82,27 +83,29 @@ const countryFallback: Readonly<Record<string, string>> = {
   NL: "Netherlands",
   SE: "Sweden",
 };
-export function countryName(code: string): string {
-  if (code === "unknown") return "Location not specified";
-  if (typeof countryFallback[code] === "string") return countryFallback[code];
+export function countryName(code: string, language: Language = "en"): string {
+  if (code === "unknown") return translate(language, "Location not specified");
+  if (typeof countryFallback[code] === "string") return translate(language, countryFallback[code]);
   try {
-    regionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
-    return regionNames.of(code) ?? code;
+    regionNames[language] ??= new Intl.DisplayNames([language], { type: "region" });
+    return regionNames[language].of(code) ?? code;
   } catch {
     // Some older native Intl implementations lack region names.
     return code;
   }
 }
-export function locationLabel(place: Place): string {
-  if (isOnlineResource(place)) return "Online resource";
+export function locationLabel(place: Place, language: Language = "en"): string {
+  if (isOnlineResource(place)) return translate(language, "Online resource");
   if (
     place.country === "unknown" &&
     (!place.location || place.location.mode === "country-centroid")
   )
-    return "Location not specified";
+    return translate(language, "Location not specified");
   if (!place.location || place.location.mode === "country-centroid")
-    return "Country only · " + countryName(place.country);
-  return place.location.mode === "approx" ? "Approximate location" : countryName(place.country);
+    return translate(language, "Country only · ") + countryName(place.country, language);
+  return place.location.mode === "approx"
+    ? translate(language, "Approximate location")
+    : countryName(place.country, language);
 }
 function searchText(value: string): string {
   return value
@@ -118,6 +121,7 @@ export function filterPlaces(
   query: string,
   category: string,
   savedIds?: readonly string[],
+  language: Language = "en",
 ): Place[] {
   const terms = searchText(query).split(/\s+/).filter(Boolean);
   return places.filter((place) => {
@@ -134,6 +138,7 @@ export function filterPlaces(
         place.address,
         place.country,
         countryName(place.country),
+        language === "de" ? countryName(place.country, language) : "",
         place.type,
         place.category,
         place.url,

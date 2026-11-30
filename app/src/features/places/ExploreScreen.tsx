@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,6 +17,7 @@ import { EmptyState, Icon, IconButton, SearchField, TextAction } from "../../sha
 import { colors, radius, space, ui } from "../../shared/theme";
 
 export default function ExploreScreen() {
+  const { t, language } = useLanguage();
   const { places, favorites, loading, refresh, source } = usePlaces();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<"map" | "list">(MAP_AVAILABLE ? "map" : "list");
@@ -35,18 +37,18 @@ export default function ExploreScreen() {
   const types = useMemo(
     () =>
       [...new Set(directory.map((place) => place.type))].sort((a, b) =>
-        categories[a].label.localeCompare(categories[b].label),
+        t(categories[a].label).localeCompare(t(categories[b].label)),
       ),
-    [directory],
+    [directory, t],
   );
   const activeCategory = types.some((type) => type === category) ? category : "all";
   const results = useMemo(
     () =>
       sortPlaces(
-        filterPlaces(directory, query, activeCategory, savedOnly ? favorites : undefined),
+        filterPlaces(directory, query, activeCategory, savedOnly ? favorites : undefined, language),
         nearby.origin,
       ),
-    [directory, query, activeCategory, savedOnly, favorites, nearby.origin],
+    [directory, query, activeCategory, savedOnly, favorites, nearby.origin, language],
   );
   const pins = useMemo(() => results.filter(isMappable), [results]);
   const selectedPlaces = selectedIds.flatMap(
@@ -69,13 +71,15 @@ export default function ExploreScreen() {
   };
   const empty = (
     <EmptyState
-      title={savedOnly ? "No saved matches" : "No places found"}
+      title={savedOnly ? t("No saved matches") : t("No places found")}
       body={
         savedOnly
-          ? "Bookmark a place to keep it here. Your search and filters also apply to saved places."
-          : "Try a different name, country or category."
+          ? t(
+              "Bookmark a place to keep it here. Your search and filters also apply to saved places.",
+            )
+          : t("Try a different name, country or category.")
       }
-      action={filtered ? { title: "Clear filters", onPress: clearFilters } : undefined}
+      action={filtered ? { title: t("Clear filters"), onPress: clearFilters } : undefined}
     />
   );
 
@@ -84,7 +88,7 @@ export default function ExploreScreen() {
       <View style={[styles.header, { paddingTop: insets.top + space.md }]}>
         <View style={styles.topRow}>
           <Text accessibilityRole="header" testID="explore-heading" style={[ui.title, { flex: 1 }]}>
-            Explore
+            {t("Explore")}
           </Text>
           <View style={styles.switcher}>
             {(["map", "list"] as const).map((value) => (
@@ -97,7 +101,7 @@ export default function ExploreScreen() {
                 }}
                 testID={"view-" + value}
                 accessibilityRole="button"
-                accessibilityLabel={value === "map" ? "Map view" : "List view"}
+                accessibilityLabel={value === "map" ? t("Map view") : t("List view")}
                 accessibilityState={{ selected: mode === value }}
                 style={({ pressed }) => [
                   styles.switch,
@@ -120,8 +124,8 @@ export default function ExploreScreen() {
             setQuery(value);
             close();
           }}
-          label="Search places"
-          placeholder="Search places or countries"
+          label={t("Search places")}
+          placeholder={t("Search places or countries")}
           testID="place-search"
         />
         <CategoryFilter
@@ -135,7 +139,7 @@ export default function ExploreScreen() {
             <View style={styles.savedWrap}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Saved places"
+                accessibilityLabel={t("Saved places")}
                 accessibilityState={{ selected: savedOnly }}
                 testID="saved-filter"
                 onPress={() => {
@@ -154,7 +158,7 @@ export default function ExploreScreen() {
                   color={savedOnly ? colors.accent : colors.muted}
                 />
                 <Text style={[styles.filterText, savedOnly && { color: colors.accent }]}>
-                  Saved
+                  {t("Saved")}
                 </Text>
               </Pressable>
             </View>
@@ -163,13 +167,17 @@ export default function ExploreScreen() {
         <View style={styles.topRow}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text accessibilityLiveRegion="polite" style={ui.caption}>
-              {results.length} {results.length === 1 ? "place" : "places"}
-              {mode === "map" && MAP_AVAILABLE ? " · " + pins.length + " on map" : ""}
+              {t(results.length === 1 ? "{count} place" : "{count} places", {
+                count: results.length,
+              })}
+              {mode === "map" && MAP_AVAILABLE
+                ? t(" · {count} on map", { count: pins.length })
+                : ""}
             </Text>
             <PlacesStatus compact />
           </View>
           <TextAction
-            title={nearby.origin ? "Clear distance" : "Near me"}
+            title={nearby.origin ? t("Clear distance") : t("Near me")}
             icon={nearby.origin ? "close" : "crosshairs-gps"}
             busy={nearby.busy}
             selected={!!nearby.origin}
@@ -202,12 +210,16 @@ export default function ExploreScreen() {
                 style={styles.mapNotice}
                 onPress={showList}
                 accessibilityRole="button"
-                accessibilityLabel="View entries without map locations"
+                accessibilityLabel={t("View entries without map locations")}
               >
                 <View style={styles.mapHint}>
                   <Text style={[ui.caption, { flex: 1 }]}>
-                    {results.length - pins.length} more{" "}
-                    {results.length - pins.length === 1 ? "entry" : "entries"} in List
+                    {t(
+                      results.length - pins.length === 1
+                        ? "{count} more entry in List"
+                        : "{count} more entries in List",
+                      { count: results.length - pins.length },
+                    )}
                   </Text>
                   <Icon name="arrow-right" size={18} />
                 </View>
@@ -216,7 +228,7 @@ export default function ExploreScreen() {
             {MAP_AVAILABLE && pins.length > 0 && (
               <View style={styles.fit}>
                 <IconButton
-                  label="Show results on map"
+                  label={t("Show results on map")}
                   icon="fit-to-screen-outline"
                   onPress={() => {
                     Keyboard.dismiss();
@@ -238,7 +250,7 @@ export default function ExploreScreen() {
             ListHeaderComponent={
               nearby.origin ? (
                 <Text style={ui.caption}>
-                  Nearest first · straight-line distances, not riding routes.
+                  {t("Nearest first · straight-line distances, not riding routes.")}
                 </Text>
               ) : null
             }

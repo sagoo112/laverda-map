@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/languageContext";
 import React, { type ReactNode } from "react";
 import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
 import { categories } from "./categories";
@@ -15,6 +16,7 @@ export default function CategoryFilter({
   onSelect: (value: string) => void;
   leading?: ReactNode;
 }) {
+  const { t } = useLanguage();
   const options = [
     { key: "all", label: "All", icon: "view-grid-outline" as const },
     ...types.map((key) => ({ key, ...categories[key] })),
@@ -30,7 +32,7 @@ export default function CategoryFilter({
         <Pressable
           key={option.key}
           accessibilityRole="button"
-          accessibilityLabel={option.label}
+          accessibilityLabel={t(option.label)}
           accessibilityState={{ selected: selected === option.key }}
           onPress={() => onSelect(option.key)}
           style={({ pressed }) => [

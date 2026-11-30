@@ -1,3 +1,4 @@
+import { useLanguage } from "../shared/languageContext";
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import ExploreScreen from "../features/places/ExploreScreen";
@@ -16,6 +17,7 @@ const icons: Record<keyof RootTabsParamList, IconName> = {
   Club: "motorbike",
 };
 export default function RootTabs() {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
   return (
@@ -24,6 +26,7 @@ export default function RootTabs() {
       detachInactiveScreens={Platform.OS !== "android"}
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarLabel: t(route.name),
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
