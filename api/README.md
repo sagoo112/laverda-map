@@ -69,6 +69,8 @@ Alternatives JSON als erstes Argument des Importers möglich. Der Import validie
 
 Auf Hosttech können diese beiden CLI-Dateien über einmalige Plesk-Aufgaben vom Typ „PHP-Skript ausführen“ oder SSH gestartet werden. Kein Passwort als Aufgabe-/Befehlsargument eintragen: die private Konfiguration wird automatisch gelesen. Fehlen diese Rechte, mit Webmaster/Hosttech klären. Keine öffentlich aufrufbaren Installations-/Import-Endpunkte anlegen.
 
+Für eine leere MariaDB steht der geprüfte [SQL-Erstimport](database/exports/Laverda-Datenbank-Erstimport.sql) bereit. In phpMyAdmin `api_laverda` auswählen und die Datei unter **Import** im Format SQL mit UTF-8 einspielen. Sie enthält das vollständige Schema, die drei Migrationseinträge und den Snapshot mit 43 Ortsdatensätzen. Für bestehende Datenbanken gelten die Migrationsschritte oben.
+
 ## Clubpasswort einrichten
 
 Für die bereits gestartete lokale Windows-Umgebung genügt aus dem Projektstamm `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 SetPassword`. Der Helfer fragt verdeckt zweimal nach der Passphrase und verwendet ausschliesslich die lokale Datenbank. Er startet keine Dienste. Die folgenden CLI-/SQL-Varianten sind für separat konfigurierte Datenbankverbindungen beziehungsweise Hosttech gedacht.

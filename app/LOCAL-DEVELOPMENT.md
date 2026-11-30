@@ -9,7 +9,7 @@ Die API hat eine [eigene lokale Anleitung](../api/LOCAL-DEVELOPMENT.md), Cloud-B
 Die wiederkehrenden Schritte unten sind jetzt in `app/scripts/local.ps1` gebündelt. Im App-Ordner:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace-app\app"
+Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app\app"
 npm.cmd run local -- Doctor
 ```
 
@@ -76,7 +76,7 @@ Ein **Development Build** ist die installierte Android-App mit unseren nativen M
 Im App-Ordner prüfen:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace-app\app"
+Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app\app"
 npm.cmd run local -- Doctor
 ```
 
@@ -113,7 +113,7 @@ Eine geänderte API-Adresse erfordert einen Metro-Neustart. Änderungen an Maps-
 Für die mitgelieferte Liste kannst du direkt zu Schritt 5 gehen. Für den Test der Online-Datenquelle starte die lokale API mit freigegebener Leseroute.
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace-app"
+Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app"
 $env:PLAY_TEST_PUBLIC_DIRECTORY = '1'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 Start
 ```
@@ -123,7 +123,7 @@ Der Startbefehl wartet auf `Healthy`. Falls die lokale API schon läuft, starte 
 ## 5. Fenster 2: USB-Verbindung und Metro
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace-app\app"
+Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app\app"
 npm.cmd run local -- Devices
 ```
 
@@ -144,7 +144,7 @@ Das Metro-Fenster offen lassen. Ist der aktuelle Development Build bereits insta
 Nach Änderungen an Icon, SecureStore, MailComposer oder Maps:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace-app\app"
+Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app\app"
 npm.cmd run local -- Android
 ```
 
@@ -204,7 +204,7 @@ npm.cmd run local -- Verify
 Für eine Test-APK ohne Metro gibt es das EAS-Preview-Profil:
 
 ```powershell
-Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace-app\app"
+Set-Location "C:\Users\sagoo\OneDrive\Dokumente\workspace\laverda-app\app"
 npm.cmd run build:android:preview
 ```
 
