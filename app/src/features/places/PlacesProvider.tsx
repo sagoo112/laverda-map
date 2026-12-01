@@ -62,7 +62,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
           setFavorites(decodeFavorites(saved.value));
           setFavoritesReady(true);
         }
-        if (preference.status === "fulfilled" && preference.value === "local") updateSource("local");
+        if (preference.status === "fulfilled" && preference.value === "local")
+          updateSource("local");
         if (saved.status === "rejected") {
           setStorageError("Saved places could not be loaded. Try reopening the app.");
         } else if (preference.status === "rejected") {
