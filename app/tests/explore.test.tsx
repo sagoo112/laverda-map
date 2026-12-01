@@ -39,7 +39,8 @@ jest.mock("../src/features/places/PlacesMap", () => {
     get MAP_AVAILABLE() {
       return mockMapAvailable;
     },
-    default: ({ places, onSelect }: PlacesMapProps) =>
+    default: ({ visible, places, onSelect }: PlacesMapProps) =>
+      visible &&
       groupMapPlaces(places).map((group: PlacesMapProps["places"]) => (
         <Button
           key={group[0].id}
@@ -133,6 +134,15 @@ test("local directory supports search and saved filtering", async () => {
   await user.press(screen.getByRole("button", { name: "Unsave " + name }));
   expect(await screen.findByText("No saved matches")).toBeTruthy();
 });
+test("the hint for entries without a map location opens the list", async () => {
+  mockMapAvailable = true;
+  await mount(<ExploreScreen />);
+  await userEvent
+    .setup()
+    .press(screen.getByRole("button", { name: "View entries without map locations" }));
+  expect(screen.getByRole("button", { name: "List view", selected: true })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "View entries without map locations" })).toBeNull();
+});
 test("bookmarks restored from device storage are available after relaunch", async () => {
   await AsyncStorage.setItem(favoritesKey, JSON.stringify(["www-laverdaclub-ch-82bbf1"]));
   const user = userEvent.setup();
@@ -168,6 +178,26 @@ test("resources support search, type filters and one-tap reset", async () => {
   await user.press(screen.getByRole("button", { name: "Clear filters" }));
   expect(screen.getByText("13 independent websites")).toBeTruthy();
   expect(screen.queryByText(/^Updated /)).toBeNull();
+});
+test("Resources shows available entries when the new data source lacks the selected category", async () => {
+  const registry = source.entries.find((entry) => entry.type === "registry")!;
+  jest.mocked(requestJson).mockResolvedValue({ entries: [registry] });
+  const user = userEvent.setup();
+  await mount(
+    <>
+      <ResourcesScreen />
+      <ClubScreen />
+    </>,
+  );
+  await user.press(screen.getByRole("button", { name: "Forums" }));
+  expect(screen.queryByRole("button", { name: `View ${registry.name}` })).toBeNull();
+  const sourceSwitch = await screen.findByRole("switch", {
+    name: "Use online API",
+    disabled: false,
+  });
+  await fireEvent(sourceSwitch, "valueChange", true);
+  expect(await screen.findByRole("button", { name: `View ${registry.name}` })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "All", selected: true })).toBeTruthy();
 });
 test("missing map configuration opens the usable list; empty filters can be reset", async () => {
   const user = userEvent.setup();

@@ -28,9 +28,10 @@ export default function ResourcesScreen() {
       ),
     [resources],
   );
+  const activeCategory = types.some((type) => type === category) ? category : "all";
   const results = useMemo(
-    () => filterPlaces(resources, query, category, undefined, language),
-    [resources, query, category, language],
+    () => filterPlaces(resources, query, activeCategory, undefined, language),
+    [resources, query, activeCategory, language],
   );
   const selected = results.find((place) => place.id === selectedId);
   const close = useCallback(() => setSelectedId(null), []);
@@ -61,7 +62,7 @@ export default function ResourcesScreen() {
         />
         <CategoryFilter
           types={types}
-          selected={category}
+          selected={activeCategory}
           onSelect={(value) => {
             setCategory(value);
             close();
@@ -99,7 +100,7 @@ export default function ResourcesScreen() {
             title={t("No resources found")}
             body={t("Try another keyword or category.")}
             action={
-              query || category !== "all"
+              query || activeCategory !== "all"
                 ? {
                     title: t("Clear filters"),
                     onPress: () => {

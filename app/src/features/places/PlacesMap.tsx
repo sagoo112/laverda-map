@@ -1,8 +1,9 @@
 import { useLanguage } from "../../shared/languageContext";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { View, StyleSheet, Platform, Text, Image } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import Constants from "expo-constants";
-import MapView, { Marker, type MapMarker } from "react-native-maps";
+import MapView, { Marker, type MapMarker, type Region } from "react-native-maps";
 import type { MappablePlace } from "./model";
 import { groupMapPlaces, mapCoordinate } from "./mapGroups";
 import { categories } from "./categories";
@@ -10,6 +11,7 @@ import { Button, Icon } from "../../shared/ui";
 import { colors, ui } from "../../shared/theme";
 
 export type PlacesMapProps = {
+  visible: boolean;
   places: MappablePlace[];
   fitRevision: number;
   onSelect: (ids: string[]) => void;
@@ -21,25 +23,15 @@ export const MAP_AVAILABLE =
 const MARKER_SIZE = 38;
 const MARKER_BORDER = 2;
 const LOGO_DIAMETER = MARKER_SIZE - 2 * MARKER_BORDER;
-export default function PlacesMap({ places, fitRevision, onSelect, onShowList }: PlacesMapProps) {
+const DEFAULT_REGION = { latitude: 46.8, longitude: 8.2, latitudeDelta: 4, longitudeDelta: 5 };
+
+export default function PlacesMap({ visible, onShowList, ...props }: PlacesMapProps) {
   const { t } = useLanguage();
-  const map = useRef<MapView>(null);
-  const ready = useRef(false);
-  const groups = useMemo(() => groupMapPlaces(places), [places]);
-  const latest = useRef(groups);
-  useEffect(() => {
-    latest.current = groups;
-  }, [groups]);
-  const fit = () => {
-    if (ready.current && latest.current.length)
-      map.current?.fitToCoordinates(
-        latest.current.map(([place]) => mapCoordinate(place)),
-        { edgePadding: { top: 48, left: 48, right: 48, bottom: 100 }, animated: true },
-      );
-  };
-  useEffect(() => {
-    if (fitRevision > 0) fit();
-  }, [fitRevision]);
+  const focused = useIsFocused();
+  const [region, setRegion] = useState(DEFAULT_REGION);
+  const lastFitRef = useRef(0);
+  // Recreate the native Android map on return. A detached view can restore stale or empty markers.
+  if (!visible || (Platform.OS === "android" && !focused)) return null;
   if (!MAP_AVAILABLE) {
     return (
       <View style={ui.content}>
@@ -52,14 +44,47 @@ export default function PlacesMap({ places, fitRevision, onSelect, onShowList }:
     );
   }
   return (
+    <DirectoryMap {...props} region={region} onRegionChange={setRegion} lastFitRef={lastFitRef} />
+  );
+}
+
+function DirectoryMap({
+  places,
+  fitRevision,
+  onSelect,
+  region,
+  onRegionChange,
+  lastFitRef,
+}: Pick<PlacesMapProps, "places" | "fitRevision" | "onSelect"> & {
+  region: Region;
+  onRegionChange: (region: Region) => void;
+  lastFitRef: RefObject<number>;
+}) {
+  const map = useRef<MapView>(null);
+  const [initialRegion] = useState(region);
+  const [ready, setReady] = useState(false);
+  const [laidOut, setLaidOut] = useState(false);
+  const groups = useMemo(() => groupMapPlaces(places), [places]);
+  useEffect(() => {
+    if (!ready || !laidOut || fitRevision <= lastFitRef.current || !groups.length || !map.current)
+      return;
+    map.current.fitToCoordinates(
+      groups.map(([place]) => mapCoordinate(place)),
+      {
+        edgePadding: { top: 48, left: 48, right: 48, bottom: 100 },
+        animated: true,
+      },
+    );
+    lastFitRef.current = fitRevision;
+  }, [ready, laidOut, fitRevision, groups, lastFitRef]);
+  return (
     <MapView
       ref={map}
       style={StyleSheet.absoluteFill}
-      initialRegion={{ latitude: 46.8, longitude: 8.2, latitudeDelta: 4, longitudeDelta: 5 }}
-      onMapReady={() => {
-        ready.current = true;
-        if (fitRevision > 0) fit();
-      }}
+      initialRegion={initialRegion}
+      onMapReady={() => setReady(true)}
+      onLayout={({ nativeEvent: { layout } }) => setLaidOut(layout.width > 0 && layout.height > 0)}
+      onRegionChangeComplete={onRegionChange}
       showsUserLocation={false}
       showsMyLocationButton={false}
       userInterfaceStyle="light"
@@ -88,6 +113,7 @@ function PlaceMarker({
   const club = place.type === "club";
   const category = categories[place.type];
   const grouped = group.length > 1;
+  const redraw = Platform.OS === "android" ? () => marker.current?.redraw() : undefined;
   return (
     <Marker
       ref={marker}
@@ -100,7 +126,7 @@ function PlaceMarker({
         onSelect(group.map(({ id }) => id));
       }}
     >
-      <View style={grouped ? styles.groupMarker : undefined}>
+      <View style={grouped ? styles.groupMarker : undefined} onLayout={redraw}>
         <View style={[styles.marker, { borderColor: category.color }]}>
           {club ? (
             <Image
@@ -110,7 +136,7 @@ function PlaceMarker({
               resizeMethod="resize"
               fadeDuration={0}
               accessibilityLabel={t("Laverda club")}
-              onLoad={Platform.OS === "android" ? () => marker.current?.redraw() : undefined}
+              onLoad={redraw}
             />
           ) : (
             <Icon name={category.icon} color={category.color} size={22} />

@@ -191,40 +191,39 @@ export default function ExploreScreen() {
             }}
           />
         </View>
+        {mode === "map" && MAP_AVAILABLE && results.length > pins.length && (
+          <Pressable
+            style={styles.mapHint}
+            onPress={showList}
+            accessibilityRole="button"
+            accessibilityLabel={t("View entries without map locations")}
+          >
+            <Text style={[ui.caption, { flex: 1 }]}>
+              {t(
+                results.length - pins.length === 1
+                  ? "{count} more entry in List"
+                  : "{count} more entries in List",
+                { count: results.length - pins.length },
+              )}
+            </Text>
+            <Icon name="arrow-right" size={18} />
+          </Pressable>
+        )}
       </View>
       <View style={styles.body}>
+        <PlacesMap
+          visible={mode === "map"}
+          places={pins}
+          fitRevision={fitRevision}
+          onShowList={showList}
+          onSelect={(ids) => {
+            setSelectedIds(ids);
+            Keyboard.dismiss();
+          }}
+        />
         {mode === "map" ? (
           <>
-            <PlacesMap
-              places={pins}
-              fitRevision={fitRevision}
-              onShowList={showList}
-              onSelect={(ids) => {
-                setSelectedIds(ids);
-                Keyboard.dismiss();
-              }}
-            />
             {MAP_AVAILABLE && results.length === 0 && <View style={styles.mapNotice}>{empty}</View>}
-            {MAP_AVAILABLE && results.length > pins.length && (
-              <Pressable
-                style={styles.mapNotice}
-                onPress={showList}
-                accessibilityRole="button"
-                accessibilityLabel={t("View entries without map locations")}
-              >
-                <View style={styles.mapHint}>
-                  <Text style={[ui.caption, { flex: 1 }]}>
-                    {t(
-                      results.length - pins.length === 1
-                        ? "{count} more entry in List"
-                        : "{count} more entries in List",
-                      { count: results.length - pins.length },
-                    )}
-                  </Text>
-                  <Icon name="arrow-right" size={18} />
-                </View>
-              </Pressable>
-            )}
             {MAP_AVAILABLE && pins.length > 0 && (
               <View style={styles.fit}>
                 <IconButton

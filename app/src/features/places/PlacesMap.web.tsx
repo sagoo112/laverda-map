@@ -6,8 +6,9 @@ import type { PlacesMapProps } from "./PlacesMap";
 import { Button } from "../../shared/ui";
 
 export const MAP_AVAILABLE = false;
-export default function PlacesMap({ onShowList }: PlacesMapProps) {
+export default function PlacesMap({ visible, onShowList }: PlacesMapProps) {
   const { t } = useLanguage();
+  if (!visible) return null;
   return (
     <View style={ui.content}>
       <Text style={ui.heading}>{t("Explore the directory")}</Text>
