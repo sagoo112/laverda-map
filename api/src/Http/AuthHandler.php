@@ -24,7 +24,7 @@ final class AuthHandler
         return preg_match('/^Bearer ([a-f0-9]{64})$/D', $header, $match) === 1 ? $match[1] : '';
     }
 
-    /** @return array{tenant: string, expiresAt: string} */
+    /** @return array{tenant: string, username: string, expiresAt: string} */
     public static function requireSession(string $slug): array
     {
         self::transport();
@@ -70,12 +70,16 @@ final class AuthHandler
         } catch (\JsonException) {
             JsonResponse::send(['error' => 'invalid_json'], 400);
         }
+        $username = is_string($request['username'] ?? null) ? ClubAccess::username($request['username']) : null;
+        if ($username === null) {
+            JsonResponse::send(['error' => 'username_required'], 400);
+        }
         $password = is_array($request) ? ($request['password'] ?? null) : null;
         if (!is_string($password) || strlen($password) > 72 || str_contains($password, "\0")) {
             JsonResponse::send(['error' => 'password_required'], 400);
         }
         try {
-            $result = $access->login($slug, $password, $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $result = $access->login($slug, $username, $password, $_SERVER['REMOTE_ADDR'] ?? 'unknown');
         } catch (RuntimeException $error) {
             if ($error->getMessage() !== 'login_rate_limited') {
                 throw $error;

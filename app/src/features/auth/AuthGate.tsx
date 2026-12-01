@@ -16,16 +16,26 @@ import { useLanguage } from "../../shared/languageContext";
 import { Button } from "../../shared/ui";
 import { colors, space, ui } from "../../shared/theme";
 
+const inputStyle = {
+  borderWidth: 1,
+  borderColor: colors.border,
+  borderRadius: 12,
+  padding: space.md,
+  color: colors.ink,
+  fontSize: 17,
+};
+
 export default function AuthGate({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const { t } = useLanguage();
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const insets = useSafeAreaInsets();
   const submit = () => {
-    if (auth.busy || !password || !API_URL) return;
+    if (auth.busy || !username.trim() || !password || !API_URL) return;
     const value = password;
     setPassword("");
-    void auth.signIn(value);
+    void auth.signIn(username.trim(), value);
   };
   return (
     <View style={{ flex: 1 }}>
@@ -65,7 +75,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
             <Text accessibilityRole="header" style={ui.title}>
               {t("Welcome to Laverda")}
             </Text>
-            <Text style={ui.body}>{t("Enter the club password to access the directory.")}</Text>
+            <Text style={ui.body}>{t("Sign in with your club account.")}</Text>
             {auth.state === "checking" ? (
               <ActivityIndicator accessibilityLabel={t("Checking access")} color={colors.accent} />
             ) : (
@@ -87,9 +97,22 @@ export default function AuthGate({ children }: { children: ReactNode }) {
                         {t("An API address must be configured before signing in.")}
                       </Text>
                     )}
-                    <Text style={ui.caption}>{t("Club password")}</Text>
+                    <Text style={ui.caption}>{t("Username")}</Text>
                     <TextInput
-                      accessibilityLabel={t("Club password")}
+                      accessibilityLabel={t("Username")}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="username"
+                      textContentType="username"
+                      maxLength={64}
+                      value={username}
+                      onChangeText={setUsername}
+                      editable={!auth.busy}
+                      style={inputStyle}
+                    />
+                    <Text style={ui.caption}>{t("Password")}</Text>
+                    <TextInput
+                      accessibilityLabel={t("Password")}
                       secureTextEntry
                       autoCapitalize="none"
                       autoCorrect={false}
@@ -100,18 +123,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
                       editable={!auth.busy}
                       onSubmitEditing={submit}
                       returnKeyType="go"
-                      style={{
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 12,
-                        padding: space.md,
-                        color: colors.ink,
-                        fontSize: 17,
-                      }}
+                      style={inputStyle}
                     />
                     <Button
                       title={t(auth.busy ? "Signing in…" : "Sign in")}
-                      disabled={!API_URL || !password || auth.busy}
+                      disabled={!API_URL || !username.trim() || !password || auth.busy}
                       onPress={submit}
                     />
                     <Text style={ui.caption}>

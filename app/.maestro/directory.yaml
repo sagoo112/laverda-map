@@ -3,7 +3,9 @@ appId: ${APP_ID}
 - launchApp:
     clearState: true
 - assertVisible: "Welcome to Laverda"
-- tapOn: "Club password"
+- tapOn: "Username"
+- inputText: "${CLUB_USERNAME}"
+- tapOn: "Password"
 - inputText: "${CLUB_PASSWORD}"
 - tapOn: "Sign in"
 - assertVisible:

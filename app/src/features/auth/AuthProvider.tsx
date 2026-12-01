@@ -16,7 +16,11 @@ import { API_URL, ApiError, onUnauthorized, requestJson, setAccessToken } from "
 import { TENANT, removeLegacyDirectory } from "../places/cache";
 
 const path = "/api/v1/tenants/" + TENANT + "/auth/";
-const sessionSchema = z.object({ tenant: z.literal(TENANT), expiresAt: z.iso.datetime() });
+const sessionSchema = z.object({
+  tenant: z.literal(TENANT),
+  username: z.string().min(1),
+  expiresAt: z.iso.datetime(),
+});
 const loginSchema = sessionSchema.extend({ token: z.string().regex(/^[a-f0-9]{64}$/) });
 const storageKey =
   "laverda.session.v1." +
@@ -29,7 +33,7 @@ type AuthValue = {
   state: State;
   error: string | null;
   busy: boolean;
-  signIn: (password: string) => Promise<void>;
+  signIn: (username: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   retry: () => void;
 };
@@ -147,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => void clear(), Math.max(0, expires - Date.now()));
     return () => clearTimeout(timer);
   }, [expires, clear]);
-  const signIn = async (password: string) => {
+  const signIn = async (username: string, password: string) => {
     const attempt = ++generation.current;
     setBusy(true);
     setError(null);
@@ -158,10 +162,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await requestJson(path + "login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password }),
+          body: JSON.stringify({ username, password }),
         }),
       );
       if (attempt !== generation.current) return;
+      if (session.username !== username.trim().toLowerCase())
+        throw new Error("Unexpected account.");
       if (Date.parse(session.expiresAt) <= Date.now()) throw new Error("Expired session.");
       if (Platform.OS !== "web")
         await SecureStore.setItemAsync(storageKey, session.token, {
@@ -181,7 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (attempt !== generation.current) return;
       setError(
         failure instanceof ApiError && failure.status === 401
-          ? "Incorrect club password."
+          ? "Incorrect username or password."
           : failure instanceof ApiError && failure.status === 429
             ? "Too many attempts. Please try again in 15 minutes."
             : "Sign-in failed. Check the API connection and try again.",

@@ -56,10 +56,10 @@ function importSeed(?string $file = null): array
     return ['code' => proc_close($process), 'stdout' => $stdout, 'stderr' => $stderr];
 }
 
-function setClubPassword(string $slug, #[\SensitiveParameter] string $password): int
+function setUserPassword(string $slug, #[\SensitiveParameter] string $password, string $username = 'anna'): int
 {
     global $root;
-    $process = proc_open([PHP_BINARY, $root . '/scripts/set-password.php', $slug],
+    $process = proc_open([PHP_BINARY, $root . '/scripts/set-password.php', $slug, $username, '--set'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
     if (!is_resource($process)) { throw new RuntimeException('Could not launch password setter.'); }
     fwrite($pipes[0], $password . "\n" . $password . "\n"); fclose($pipes[0]);
@@ -102,7 +102,7 @@ function request(string $path, string $method = 'GET', ?string $body = null, ?st
 
 try {
     $migrator = new LaverdaApi\Migrator($pdo, $root . '/database');
-    check(count($migrator->migrate()) === 3, 'all migrations applied');
+    check(count($migrator->migrate()) === 4, 'all migrations applied');
     check($migrator->migrate() === [], 'repeated migrations are no-op');
     check((int) $pdo->query('SELECT COUNT(*) FROM tenants')->fetchColumn() === 0, 'schema creation');
     $first = importSeed();
@@ -197,9 +197,9 @@ try {
     check($playTest['status'] === ($playTestEnabled ? 200 : 404), 'play test collection requires explicit opt-in');
     check(request($playTestRoute, 'POST')['status'] === 405, 'play test collection is read-only');
     check(request('/api/v1/public/other-club/places')['status'] === 404, 'no public route for other tenants');
-    check(setClubPassword('laverda', $password) === 0, 'CLI creates a club password');
-    check(password_verify($password, $pdo->query("SELECT access_password_hash FROM tenants WHERE slug = 'laverda'")->fetchColumn()), 'database stores a verified password hash');
-    $login = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['password' => $password]));
+    check(setUserPassword('laverda', $password) === 0, 'CLI creates a club password');
+    check(password_verify($password, $pdo->query("SELECT password_hash FROM app_users WHERE username = 'anna'")->fetchColumn()), 'database stores a verified password hash');
+    $login = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['username' => 'anna', 'password' => $password]));
     check($login['status'] === 200, 'real login');
     $bearer = $login['body']['token'];
     check(strlen($bearer) === 64, 'random session token');
@@ -274,8 +274,8 @@ try {
     $otherId = $pdo->lastInsertId();
     check(request('/api/v1/tenants/other-club/places')['status'] === 401, 'cross-tenant token denied');
     $laverdaBearer = $bearer;
-    $pdo->prepare('UPDATE tenants SET access_password_hash = ? WHERE slug = ?')->execute([LaverdaApi\Auth\ClubAccess::passwordHash($password), 'other-club']);
-    $otherLogin = request('/api/v1/tenants/other-club/auth/login', 'POST', json_encode(['password' => $password]));
+    check(setUserPassword('other-club', $password) === 0, 'create user in second club');
+    $otherLogin = request('/api/v1/tenants/other-club/auth/login', 'POST', json_encode(['username' => 'anna', 'password' => $password]));
     $bearer = $otherLogin['body']['token'];
     $other = $pdo->prepare('INSERT INTO places (tenant_id, id, name, visibility) VALUES (?, ?, ?, ?)');
     $other->execute([$otherId, $entries[0]['id'], 'Other tenant place', 'public']);
@@ -289,8 +289,8 @@ try {
     $bearer = $laverdaBearer;
     echo "PASS search/filter validation, public visibility, tenant isolation\n";
 
-    check(request('/auth/unlock', 'POST', json_encode(['password' => $password]))['status'] === 200, 'correct password');
-    check(request('/auth/unlock', 'POST', '{"password":"incorrect"}')['status'] === 401, 'wrong password');
+    check(request('/auth/unlock', 'POST', json_encode(['username' => 'anna', 'password' => $password]))['status'] === 200, 'correct password');
+    check(request('/auth/unlock', 'POST', '{"username":"anna","password":"incorrect"}')['status'] === 401, 'wrong password');
     check(request('/auth/unlock', 'POST', 'not json')['status'] === 400, 'malformed unlock JSON');
     check(request('/auth/unlock', 'POST', '{}')['status'] === 400, 'missing password');
     check(request('/auth/unlock', 'POST', str_repeat('x', 4097))['status'] === 413, 'bounded body');
@@ -303,24 +303,33 @@ try {
     check(str_contains($denied['headers'], 'Vary: Origin'), 'CORS varies on all requests');
 
     $sessionToken = $bearer;
-    $logoutLogin = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['password' => $password]));
+    $logoutLogin = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['username' => 'anna', 'password' => $password]));
     $bearer = $logoutLogin['body']['token'];
     check(request('/api/v1/tenants/laverda/auth/logout', 'POST')['status'] === 200, 'logout');
     check(request('/api/v1/tenants/laverda/auth/session')['status'] === 401, 'revoked token rejected');
     $bearer = $sessionToken;
     $pdo->prepare('UPDATE auth_sessions SET expires_at = 1 WHERE token_hash = ?')->execute([hash('sha256', $bearer)]);
     check(request('/api/places')['status'] === 401, 'expired token rejected');
-    $fresh = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['password' => $password]));
+    $fresh = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['username' => 'anna', 'password' => $password]));
     $bearer = $fresh['body']['token'];
-    check(setClubPassword('laverda', $password) === 0, 'CLI password rotation succeeds');
+    $secondPassword = bin2hex(random_bytes(24));
+    check(setUserPassword('laverda', $secondPassword, 'bruno') === 0, 'create second club user');
+    $loginRoute = '/api/v1/tenants/laverda/auth/login';
+    check(request($loginRoute, 'POST', json_encode(['password' => $password]))['status'] === 400, 'username required');
+    check(request($loginRoute, 'POST', json_encode(['username' => 'bruno', 'password' => $password]))['status'] === 401, 'password belongs to its user');
+    $secondSession = request($loginRoute, 'POST', json_encode(['username' => 'Bruno', 'password' => $secondPassword]));
+    check($secondSession['status'] === 200, 'second user logs in independently');
+    check(setUserPassword('laverda', $password) === 0, 'CLI password rotation succeeds');
     check(request('/api/places')['status'] === 401, 'password version change invalidates sessions');
-    $fresh = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['password' => $password]));
+    $bearer = $secondSession['body']['token'];
+    check(request('/api/places')['status'] === 200, 'other account keeps its session');
+    $fresh = request('/api/v1/tenants/laverda/auth/login', 'POST', json_encode(['username' => 'anna', 'password' => $password]));
     $bearer = $fresh['body']['token'];
     $pdo->exec('DELETE FROM auth_login_limits');
     for ($n = 0; $n < 10; $n++) {
-        check(request('/api/v1/tenants/laverda/auth/login', 'POST', '{"password":"wrong"}')['status'] === 401, 'wrong password rejected');
+        check(request('/api/v1/tenants/laverda/auth/login', 'POST', '{"username":"anna","password":"wrong"}')['status'] === 401, 'wrong password rejected');
     }
-    check(request('/api/v1/tenants/laverda/auth/login', 'POST', '{"password":"wrong"}')['status'] === 429, 'persistent rate limiting');
+    check(request('/api/v1/tenants/laverda/auth/login', 'POST', '{"username":"anna","password":"wrong"}')['status'] === 429, 'persistent rate limiting');
     $pdo->exec('DELETE FROM auth_login_limits');
     echo "PASS auth revocation, expiry, password rotation and rate limits\n";
     $pdo->exec('RENAME TABLE auth_sessions TO auth_sessions_test_unavailable');

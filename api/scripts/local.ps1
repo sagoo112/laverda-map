@@ -202,24 +202,25 @@ function Start-LocalStack {
     Start-LocalApi
 }
 
-function Set-LocalClubPassword {
+function Set-LocalUserPassword {
     if ($null -eq (Get-OwnedProcess 'mariadb')) {
-        throw 'Start the local stack with local.ps1 Start before setting its club password.'
+        throw 'Start the local stack with local.ps1 Start before setting its user password.'
     }
     $first = $null
     $second = $null
     $previousEncoding = $OutputEncoding
     try {
-        $first = Read-Host 'New LOCAL club passphrase (15-72 UTF-8 bytes)' -AsSecureString
-        $second = Read-Host 'Repeat LOCAL club passphrase' -AsSecureString
+        $username = Read-Host 'LOCAL app username'
+        $first = Read-Host 'New LOCAL user passphrase (15-72 UTF-8 bytes)' -AsSecureString
+        $second = Read-Host 'Repeat LOCAL user password' -AsSecureString
         $plain = [pscredential]::new('club', $first).GetNetworkCredential().Password
         $confirmation = [pscredential]::new('club', $second).GetNetworkCredential().Password
         if ($plain -cne $confirmation) { throw 'Passphrases do not match. Nothing changed.' }
         # Windows PowerShell otherwise replaces non-ASCII characters in native pipes.
         $OutputEncoding = [Text.UTF8Encoding]::new($false)
         Use-LocalEnvironment 'Admin' 'api_laverda_local' {
-            @($plain, $confirmation) | & $phpExe (Join-Path $apiRoot 'scripts\set-password.php') laverda
-            if ($LASTEXITCODE -ne 0) { throw 'Local club password update failed.' }
+            @($plain, $confirmation) | & $phpExe (Join-Path $apiRoot 'scripts\set-password.php') laverda $username --set
+            if ($LASTEXITCODE -ne 0) { throw 'Local user password update failed.' }
         }
     } finally {
         $OutputEncoding = $previousEncoding
@@ -292,11 +293,12 @@ function Test-LocalHealth {
 
 function Test-LocalAccess {
     if ($null -eq (Get-OwnedProcess 'api')) { throw 'Start this local API first with local.ps1 Start.' }
-    $secret = Read-Host 'LOCAL club passphrase to verify (not change)' -AsSecureString
+    $username = Read-Host 'LOCAL app username'
+    $secret = Read-Host 'LOCAL user passphrase to verify (not change)' -AsSecureString
     $headers = $null
     try {
         $plain = [pscredential]::new('club', $secret).GetNetworkCredential().Password
-        $body = @{ password = $plain } | ConvertTo-Json -Compress
+        $body = @{ username = $username; password = $plain } | ConvertTo-Json -Compress
         $session = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/v1/tenants/laverda/auth/login" -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 12
         if ($session.token -notmatch '^[a-f0-9]{64}$') { throw 'Invalid session response.' }
         $headers = @{ Authorization = 'Bearer ' + $session.token }
@@ -427,7 +429,7 @@ switch ($Action) {
         try { Test-LocalStack }
         finally { if ($StopAfterTest) { Stop-LocalStack } }
     }
-    'SetPassword' { Set-LocalClubPassword }
+    'SetPassword' { Set-LocalUserPassword }
     'Health' { Test-LocalHealth }
     'CheckAccess' { Test-LocalAccess }
     'Database' { Open-LocalDatabase }

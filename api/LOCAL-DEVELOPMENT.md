@@ -19,9 +19,9 @@ Alle Aufrufe aus dem Projektstamm. Schema: `powershell.exe -NoProfile -Execution
 | `Doctor`                    | Prüft portable PHP-/MariaDB-Programme und PDO MySQL, ohne Server, neue Zugangsdaten oder DB-Einrichtung.                                      |
 | `Check`                     | PHP-Syntax und reine Tests; benötigt PHP, aber keine laufende MariaDB und keinen Serverstart.                                                 |
 | `Start`                     | Initialisiert bei Bedarf, migriert und startet die lokale API/MariaDB.                                                                        |
-| `SetPassword`               | Fragt verdeckt nach einem neuen lokalen Clubpasswort; beide Dienste vorher starten.                                                           |
+| `SetPassword`               | Fragt verdeckt nach einem neuen lokalen App-Passwort; beide Dienste vorher starten.                                                           |
 | `Health`                    | Prüft die bereits laufende eigene API, zeigt Komponentenstatus und testet anonymen Zugriffsschutz.                                            |
-| `CheckAccess`               | Fragt verdeckt das bestehende Clubpasswort ab, prüft Anmeldung, Sitzung, Ortsliste und ersten Detailaufruf; meldet die Testsitzung danach ab. |
+| `CheckAccess`               | Fragt verdeckt das bestehende App-Passwort ab, prüft Anmeldung, Sitzung, Ortsliste und ersten Detailaufruf; meldet die Testsitzung danach ab. |
 | `Database`                  | Öffnet die lokale MariaDB-Konsole mit den gespeicherten DB-Zugangsdaten; keine manuelle Passwortentschlüsselung.                              |
 | `Database -CheckConnection` | Prüft nur Verbindung, angemeldeten DB-Benutzer und Anzahl der Orte; schliesst danach den Client.                                              |
 | `Restart`                   | Stoppt und startet die eigene lokale API/MariaDB und zeigt danach den Status.                                                                 |
@@ -81,7 +81,7 @@ Der PHP-Entwicklungsserver verwendet `api/public` als Dokumentenstamm und
 `api/public/index.php` als Router. Apache, `.htaccess`, HTTPS und Plesk werden lokal
 damit nicht getestet.
 
-## Clubpasswort einmalig setzen oder bewusst wechseln
+## App-Passwort einmalig setzen oder bewusst wechseln
 
 Aus dem Projektstamm, nachdem `local.ps1 Start` API und MariaDB gestartet hat:
 
@@ -90,7 +90,7 @@ Set-Location "C:\Users\sagoo\OneDrive\workspace\laverda-app"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 SetPassword
 ```
 
-Der Helfer fragt zweimal verdeckt nach dem neuen **lokalen Clubpasswort**.
+Der Helfer fragt nach dem Benutzernamen und zweimal verdeckt nach dem neuen Passwort für dieses lokale App-Konto.
 Mindestens 15, maximal 72 UTF-8-Bytes; Umlaute können mehr als ein Byte benötigen.
 Die UTF-8-Übergabe an PHP ist bereits im Skript enthalten. Das Passwort nicht
 als Befehlsargument übergeben, sondern nur in den Eingabeaufforderungen eingeben.
@@ -99,8 +99,8 @@ als Befehlsargument übergeben, sondern nur in den Eingabeaufforderungen eingebe
 ruft `scripts/set-password.php` mit den lokalen Administrations-Zugangsdaten auf.
 Er verwendet fest `127.0.0.1:3307`, `api_laverda_local` und den Tenant `laverda`;
 eine Hosttech-Konfiguration in `config.local.php` wird dabei nicht verwendet.
-PHP speichert den gesalzenen Hash und widerruft bisherige lokale Sitzungen.
-Erwartet: `Club password updated; existing sessions revoked.`
+PHP speichert den gesalzenen Hash und widerruft bisherige Sitzungen dieses App-Kontos.
+Erwartet: `User password saved.`
 
 `SetPassword` startet keine Dienste und richtet keine Datenbank neu ein. Ist die
 lokale Umgebung nicht initialisiert oder gestoppt, zuerst `local.ps1 Start`
@@ -108,7 +108,7 @@ ausführen. Die vorher laufenden Dienste bleiben nach dem Passwortwechsel laufen
 zum Tagesende mit `local.ps1 Stop` beenden.
 
 Das ist kein täglicher Startschritt. Die App muss sich nach einem Wechsel neu
-anmelden. Das Clubpasswort im Passwortmanager merken. DB-Passwörter werden von
+anmelden. Das App-Passwort im Passwortmanager merken. DB-Passwörter werden von
 diesem Befehl nicht gewechselt.
 
 Für den späteren Hosttech-/phpMyAdmin-Weg gibt es separat `password-sql.ps1`.
@@ -131,7 +131,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 
 
 Erwartet: Health 200, Laverda-Ortsliste 401, unbekannter Tenant 401. `Healthy`
 prüft Verbindung und Lesezugriff auf Orts-/Auth-Tabellen. Es beweist weder ein
-gesetztes Clubpasswort noch importierte Datensätze. Zum Datenabruf anmelden.
+gesetztes App-Passwort noch importierte Datensätze. Zum Datenabruf anmelden.
 
 Die Statusseite aktualisiert in sichtbaren Tabs alle 60 Sekunden und per „Jetzt
 prüfen“. Die Automatik lässt sich abschalten. Nach dem Stoppen der lokalen API
@@ -142,7 +142,7 @@ Serverdetails werden nicht angezeigt.
 ## Anmelden und echte MariaDB-Daten abrufen
 
 Der Helfer übernimmt Anmeldung, Sitzungsprüfung, Liste, ersten Detailaufruf und
-Abmeldung in einem Befehl. Das vorher eingerichtete lokale Clubpasswort verdeckt
+Abmeldung in einem Befehl. Das vorher eingerichtete lokale App-Passwort verdeckt
 eingeben; das Token wird nicht ausgegeben:
 
 ```powershell
@@ -176,7 +176,7 @@ Damit öffnet sich die **MariaDB-Konsole im selben Fenster**, keine HeidiSQL-Obe
 Der Helfer verwendet fest `127.0.0.1:3307`, `api_laverda_local` und standardmässig
 `laverda_api_local`. Die DB-Zugangsdaten entschlüsselt Windows für dein Benutzerkonto;
 du musst sie weder anzeigen noch kopieren. Das ist das technische DB-Passwort,
-nicht das Clubpasswort der App. Die API muss dafür nicht laufen, MariaDB schon.
+nicht das App-Passwort der App. Die API muss dafür nicht laufen, MariaDB schon.
 
 Zum Ansehen beispielsweise diese SQL-Anweisung eingeben:
 
@@ -284,7 +284,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 Impo
 Dies führt Migrationen und den Import erneut aus. Wiederholte Imports erzeugen
 keine Duplikate, ersetzen aber die importierten Felder durch Werte aus der
 JSON-Datei. Manuelle DB-Änderungen können so überschrieben werden. Entfernte
-JSON-Einträge werden nicht automatisch gelöscht; Clubpasswort und Aktivierung
+JSON-Einträge werden nicht automatisch gelöscht; App-Passwort und Aktivierung
 werden nicht zurückgesetzt. Deshalb ist der Import ein eigener ausdrücklicher
 Befehl. Die Server bleiben danach gestartet.
 
@@ -358,7 +358,7 @@ Mit `-Wait` weitere Zeilen live beobachten; `Ctrl+C` beendet nur die Beobachtung
 | Portable Programme fehlen                            | Verzeichnisstruktur oben bereitstellen; die Programme sind nicht im Git-Checkout.                                          |
 | Port 3307 oder 8080 belegt                           | Status und belegenden Prozess prüfen; keine fremden Dienste beenden.                                                       |
 | Health ist `Unhealthy` / 503                         | MariaDB, Konfiguration und Migrationen prüfen; Ursache steht im API-Log.                                                   |
-| Health gut, Login 401                                | Clubpasswort noch nicht gesetzt, falsch oder Tenant inaktiv.                                                               |
+| Health gut, Login 401                                | App-Passwort noch nicht gesetzt, falsch oder Tenant inaktiv.                                                               |
 | Ortsliste im Browser 401                             | Ohne Bearer-Token erwarteter Zugriffsschutz; angemeldeten Abruf verwenden.                                                 |
 | Login 429                                            | Versuchslimit abwarten, nicht in einer Schleife anmelden.                                                                  |
 | Nach Passwortwechsel gesperrt                        | Alte Sitzungen sind widerrufen; neu anmelden.                                                                              |

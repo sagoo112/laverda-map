@@ -44,7 +44,7 @@ Auflösung pro Wert: Prozessumgebung → gleichnamige `$_SERVER`-Variable → pr
 
 Wenn Plesk keine Servervariablen zulässt, `config.example.php` serverseitig nach `config.local.php` kopieren und bearbeiten. Alle Werte sind PHP-Strings in einfachen Anführungszeichen; Apostroph als `\'`, Backslash als `\\` schreiben. Datei niemals in `public/` ablegen. Wo passend Rechte `600` setzen, sofern PHP als Dateieigentümer läuft; andernfalls dem tatsächlichen PHP-Benutzer gezielt Leserechte geben. Kein `777`. Die private Datei bei Updates erhalten und private Backups verwenden. Die API lädt keine `.env`-Datei.
 
-`DB_PASSWORD` ist nicht das Clubpasswort. Das frühere `APP_PASSWORD` wird für die Anmeldung nicht mehr verwendet; der Clubpasswort-Hash steht ausschliesslich in MariaDB.
+`DB_PASSWORD` ist nicht das App-Passwort. Das frühere `APP_PASSWORD` wird für die Anmeldung nicht mehr verwendet; die Passwort-Hashes der App-Benutzer stehen in MariaDB.
 
 ## Tabellen und Migrationen
 
@@ -69,34 +69,38 @@ Alternatives JSON als erstes Argument des Importers möglich. Der Import validie
 
 Auf Hosttech können diese beiden CLI-Dateien über einmalige Plesk-Aufgaben vom Typ „PHP-Skript ausführen“ oder SSH gestartet werden. Kein Passwort als Aufgabe-/Befehlsargument eintragen: die private Konfiguration wird automatisch gelesen. Fehlen diese Rechte, mit Webmaster/Hosttech klären. Keine öffentlich aufrufbaren Installations-/Import-Endpunkte anlegen.
 
-Für eine leere MariaDB steht der geprüfte [SQL-Erstimport](database/exports/Laverda-Datenbank-Erstimport.sql) bereit. In phpMyAdmin `api_laverda` auswählen und die Datei unter **Import** im Format SQL mit UTF-8 einspielen. Sie enthält das vollständige Schema, die drei Migrationseinträge und den Snapshot mit 43 Ortsdatensätzen. Für bestehende Datenbanken gelten die Migrationsschritte oben.
+Für eine leere MariaDB steht der geprüfte [SQL-Erstimport](database/exports/Laverda-Datenbank-Erstimport.sql) bereit. In phpMyAdmin `api_laverda` auswählen und die Datei unter **Import** im Format SQL mit UTF-8 einspielen. Sie enthält den Stand bis Migration 003, die drei Migrationseinträge und den Snapshot mit 43 Ortsdatensätzen. Für bestehende Datenbanken gelten die Migrationsschritte oben.
 
-## Clubpasswort einrichten
+## App-Benutzer einrichten
 
-Für die bereits gestartete lokale Windows-Umgebung genügt aus dem Projektstamm `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 SetPassword`. Der Helfer fragt verdeckt zweimal nach der Passphrase und verwendet ausschliesslich die lokale Datenbank. Er startet keine Dienste. Die folgenden CLI-/SQL-Varianten sind für separat konfigurierte Datenbankverbindungen beziehungsweise Hosttech gedacht.
+Jedes Mitglied meldet sich mit seinem Benutzernamen und Passwort an. Der Club bleibt intern `laverda`. Ein bestehender Clubpasswort-Hash wird keinem Mitglied zugewiesen. Alle angelegten Konten haben Lesezugriff auf dasselbe Clubverzeichnis.
 
-Nach Migration UND Import gibt es den Tenant `laverda`, zunächst ohne Zugangspasswort. Ohne eingerichteten Hash bleibt der Zugang gesperrt; es gibt kein Standardpasswort.
+### Einmalig auf Hosttech
 
-Mit CLI-Zugang:
+1. In Plesk bei **Datenbanken → api_laverda → phpMyAdmin** die Datenbank öffnen. Unter **Importieren** die Datei [004_app_users.sql](database/migrations/004_app_users.sql) auswählen und importieren. Die Migration ergänzt die bestehende Datenbank und lässt sich wiederholen. Für eine leere Datenbank zuerst den oben beschriebenen Erstimport ausführen.
+2. In phpMyAdmin unter **Struktur** prüfen, dass die Tabelle `app_users` vorhanden ist. Der bestehende PHP-Datenbankbenutzer benötigt zusätzlich `SELECT` auf dieser Tabelle (siehe Berechtigungen unten).
+3. Die aktualisierten Dateien `src/Auth/ClubAccess.php`, `src/Http/AuthHandler.php` sowie `src/Health/HealthCheck.php` und `src/Health/page.php` aus `api/` an denselben relativen Stellen der bestehenden PHP-Installation hochladen. Der neue Login erwartet Benutzername und Passwort. Alte Club-Sitzungen gelten dafür nicht.
 
-```sh
-php api/scripts/set-password.php laverda
-```
+### Für jedes Mitglied
 
-Das Skript liest die neue Passphrase zweimal von stdin. Mindestens 15 und maximal 72 UTF-8-Bytes, keine Nullzeichen. Keine Passwörter als Argument, im App-Code, in einer öffentlichen Datei oder im Git-Repository. Normale Terminals können stdin sichtbar anzeigen; auf diesem Windows-Arbeitsplatz ist deshalb der versteckte Eingabehelfer vorgesehen:
+1. Im Projektstamm in PowerShell ausführen:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\password-sql.ps1
-```
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\password-sql.ps1
+   ```
 
-Er startet keinen Server, fragt verdeckt nach der Passphrase und schreibt `.local-tools/club-password-private.sql`. Diese Datei enthält nur den gesalzenen Hash und SQL zum Setzen/Wechseln, keine Klartextpassphrase. Nach Einrichtung des Tenants kann sie über phpMyAdmin in `api_laverda` importiert werden. Datei privat behandeln und danach entfernen. Alternativ erzeugt `php api/scripts/set-password.php laverda --sql` SQL nach derselben zweifachen stdin-Eingabe. Beim Passwortwechsel werden bestehende Sitzungen widerrufen. Das ersetzt keine persönlichen Mitgliedskonten.
+2. Den gewünschten App-Benutzernamen eingeben, danach das Passwort zweimal verdeckt. Benutzernamen haben 1 bis 64 Zeichen, beginnen mit einem Buchstaben oder einer Ziffer und erlauben auch Punkt, Unterstrich und Bindestrich. Gross- und Kleinschreibung werden beim Benutzernamen gleich behandelt. Das Passwort hat 15 bis 72 UTF-8-Bytes.
+3. Die angezeigte Datei `.local-tools/app-user-<benutzername>-private.sql` über **Importieren** in `api_laverda` einspielen. Sie enthält den Benutzernamen und den gesalzenen Passwort-Hash. Danach die private Datei entfernen. Ein bereits vergebener Benutzername führt beim Anlegen zu einem Fehler.
+4. Im neuen Android-Build mit diesem Benutzernamen und Passwort anmelden. Zum bewussten Neusetzen eines Passworts denselben Befehl mit `-Username anna -SetPassword` ausführen und die neu erzeugte Datei importieren. Nur Sitzungen dieses Kontos verlieren ihre Gültigkeit.
+
+Lokal fragt `api/scripts/local.ps1 SetPassword` ebenfalls nach dem Benutzernamen und setzt das Passwort direkt in der gestarteten lokalen Entwicklungsdatenbank.
 
 ## Endpunkte
 
 | Methode / Pfad                             | Zugriff                                                            |
 | ------------------------------------------ | ------------------------------------------------------------------ |
 | `GET /health`                              | Öffentlich; Status-Dashboard im Browser, JSON für API-Clients      |
-| `POST /api/v1/tenants/laverda/auth/login`  | JSON `{"password":"…"}`; gibt Token, Tenant und `expiresAt` zurück |
+| `POST /api/v1/tenants/laverda/auth/login`  | JSON `{"username":"anna","password":"…"}`; gibt Token, Benutzername, Tenant und `expiresAt` zurück |
 | `GET /api/v1/tenants/laverda/auth/session` | Bearer-Token; prüft die bestehende Sitzung                         |
 | `POST /api/v1/tenants/laverda/auth/logout` | Bearer-Token; widerruft diese Sitzung                              |
 | `GET /api/v1/tenants/laverda/places`       | Bearer-Token für genau diesen aktiven Tenant                       |
@@ -120,7 +124,7 @@ Login auf nichtlokalen Verbindungen verlangt HTTPS. Token bestehen aus 32 zufäl
 
 Die JSON-Antwort behält `status: Healthy|Unhealthy` und ergänzt `service`, `apiVersion`, `checkedAt` (UTC), `durationMs` und vier `checks`: API-Anfrage, DB-Verbindung, Orts-/Tenant-Tabellen und Anmeldungstabellen. Komponenten haben `pass`, `fail` oder `skipped`. Ohne DB-Verbindung werden nachgelagerte Prüfungen übersprungen. Es werden keine Zugangsdaten, Server-/PHP-/DB-Versionen, DB-Namen, SQL-Fehler, Tokens oder Orts-/Mitgliederzahlen ausgegeben.
 
-Die Browser-Seite aktualisiert bei sichtbarem Tab alle 60 Sekunden; ein Schalter pausiert dies. „Jetzt prüfen“ funktioniert auch manuell. Bei nicht erreichbarem Server wird der Status ausdrücklich als unbekannt markiert, statt eine alte grüne Anzeige beizubehalten. Die Seite prüft Tabellenzugriff, kein tatsächlich gesetztes Clubpasswort, keine redaktionellen Inhalte und keine Maps-/Mail-Funktion. Uptime-Prozente oder historische Verläufe werden nicht behauptet.
+Die Browser-Seite aktualisiert bei sichtbarem Tab alle 60 Sekunden; ein Schalter pausiert dies. „Jetzt prüfen“ funktioniert auch manuell. Bei nicht erreichbarem Server wird der Status ausdrücklich als unbekannt markiert, statt eine alte grüne Anzeige beizubehalten. Die Seite prüft Tabellenzugriff, kein tatsächlich eingerichtetes App-Konto, keine redaktionellen Inhalte und keine Maps-/Mail-Funktion. Uptime-Prozente oder historische Verläufe werden nicht behauptet.
 
 Die Darstellung benötigt keine zusätzlichen Pakete, externen Schriftarten oder CDNs. CSS und JavaScript unter `src/Health/` werden mit einem CSP-Nonce eingebettet, damit dieselbe Seite unter lokalem PHP-Router und Apache/Plesk läuft. Bei FTP-Updates den **gesamten Ordner `src/Health/`** und `src/Http/HealthHandler.php` übertragen; nur `public/` bleibt der Dokumentenstamm. Dafür ist kein neuer App-Build nötig.
 
@@ -130,6 +134,7 @@ Der API-Benutzer benötigt SELECT auf `tenants` und `places` sowie SELECT/INSERT
 
 ```sql
 GRANT SELECT ON api_laverda.tenants TO 'api_user'@'localhost';
+GRANT SELECT ON api_laverda.app_users TO 'api_user'@'localhost';
 GRANT SELECT ON api_laverda.places TO 'api_user'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON api_laverda.auth_sessions TO 'api_user'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON api_laverda.auth_login_limits TO 'api_user'@'localhost';
@@ -151,7 +156,7 @@ Kein Mailanhang wird automatisch importiert. Ein erneuter Import kann manuelle D
 
 Die vollständige lokale Schritt-für-Schritt-Anleitung mit Start/Stop, sicherer Passworteingabe, angemeldeten HTTP-Aufrufen und den Testbefehlen steht in [LOCAL-DEVELOPMENT.md](LOCAL-DEVELOPMENT.md).
 
-Der Windows-Helfer bietet zusätzlich `Doctor`, `Check`, `Health`, `CheckAccess`, `Database`, `Restart` und `Logs`. `Database` öffnet die lokale MariaDB-Konsole mit gespeicherten Zugangsdaten; standardmässig ohne Ortsschreibrechte. `Test -StopAfterTest` stoppt die eigene lokale Umgebung nach dem Test auch bei Fehlern. `Doctor`/`Check` starten keine Datenbank; `CheckAccess` prüft das bestehende lokale Clubpasswort und widerruft seine Testsitzung. Details und Beispiele stehen in der lokalen Anleitung.
+Der Windows-Helfer bietet zusätzlich `Doctor`, `Check`, `Health`, `CheckAccess`, `Database`, `Restart` und `Logs`. `Database` öffnet die lokale MariaDB-Konsole mit gespeicherten Zugangsdaten; standardmässig ohne Ortsschreibrechte. `Test -StopAfterTest` stoppt die eigene lokale Umgebung nach dem Test auch bei Fehlern. `Doctor`/`Check` starten keine Datenbank; `CheckAccess` prüft das lokale App-Konto und widerruft seine Testsitzung. Details und Beispiele stehen in der lokalen Anleitung.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 Check
@@ -159,4 +164,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 
 
 Für den vollständigen lokalen Integrationslauf separat `local.ps1 Test -StopAfterTest` verwenden. Das startet eine lokale MariaDB und legt isolierte Testdatenbanken an. Integrationsprüfungen starten einen kurzlebigen PHP-Testserver, prüfen echte MariaDB-Abfragen, alle Seed-Felder, Authentifizierung, Sitzungswiderruf/-ablauf, Versuchslimits, Tenant-Isolation, Sichtbarkeit und Migrationen. Niemals gegen die Produktionsdatenbank ausführen. `php api/scripts/check-deployment.php https://api.laverdaclub.ch` prüft nach dem Deployment bewusst anonym: Health 200 und Ortsrouten 401. Der angemeldete Vertrag wird separat getestet.
 
-Windows-Entwicklung: [LOCAL-DEVELOPMENT.md](LOCAL-DEVELOPMENT.md). `Start` wendet Migrationen an und vergibt spezifische Auth-Tabellenrechte; vorhandene Daten werden nicht neu importiert. Das Clubpasswort wird ausdrücklich separat gesetzt. `Stop` fährt MariaDB sauber herunter. PHPStan: `php .local-tools/phpstan.phar analyse -c api/phpstan.neon --memory-limit=512M`.
+Windows-Entwicklung: [LOCAL-DEVELOPMENT.md](LOCAL-DEVELOPMENT.md). `Start` wendet Migrationen an und vergibt spezifische Auth-Tabellenrechte; vorhandene Daten werden nicht neu importiert. Benutzerkonten werden separat angelegt. `Stop` fährt MariaDB sauber herunter. PHPStan: `php .local-tools/phpstan.phar analyse -c api/phpstan.neon --memory-limit=512M`.

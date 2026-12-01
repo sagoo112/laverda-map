@@ -179,6 +179,7 @@ process.exit(17);
     function Get-OwnedProcess([string]$Name) { return [pscustomobject]@{ Id = -1 } }
     function Read-Host {
         param([string]$Prompt, [switch]$AsSecureString)
+        if ($Prompt -eq 'LOCAL app username') { return 'member' }
         Assert $AsSecureString.IsPresent 'access check uses hidden input'
         return (ConvertTo-SecureString $script:loginPassword -AsPlainText -Force)
     }

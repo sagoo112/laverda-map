@@ -34,8 +34,9 @@ final class HealthCheck
             'SELECT t.id, p.id, p.type, p.name, p.visibility FROM tenants t LEFT JOIN places p ON p.tenant_id = t.id LIMIT 1',
         ]);
         $checks['authentication'] = self::probe($pdo, 'authentication', [
-            'SELECT access_password_hash, auth_version FROM tenants LIMIT 1',
-            'SELECT token_hash, tenant_id, auth_version, expires_at FROM auth_sessions LIMIT 1',
+            'SELECT auth_version FROM tenants LIMIT 1',
+            'SELECT id, tenant_id, username, password_hash, password_version FROM app_users LIMIT 1',
+            'SELECT token_hash, tenant_id, auth_version, user_id, password_version, expires_at FROM auth_sessions LIMIT 1',
             'SELECT bucket_key, window_started_at, attempts FROM auth_login_limits LIMIT 1',
         ]);
         return self::report($checks, $started);

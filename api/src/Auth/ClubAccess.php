@@ -16,13 +16,19 @@ final class ClubAccess
     public static function passwordHash(#[\SensitiveParameter] string $password): string
     {
         if (strlen($password) < 15 || strlen($password) > 72 || str_contains($password, "\0")) {
-            throw new RuntimeException('Use a club passphrase between 15 and 72 UTF-8 bytes.');
+            throw new RuntimeException('Use a passphrase between 15 and 72 UTF-8 bytes.');
         }
         return password_hash($password, PASSWORD_DEFAULT);
     }
 
-    /** @return array{token: string, expiresAt: string, tenant: string}|null */
-    public function login(string $slug, #[\SensitiveParameter] string $password, string $address): ?array
+    public static function username(string $input): ?string
+    {
+        $name = strtolower(trim($input));
+        return preg_match('/^[a-z0-9][a-z0-9._-]{0,63}$/D', $name) === 1 ? $name : null;
+    }
+
+    /** @return array{token: string, expiresAt: string, tenant: string, username: string}|null */
+    public function login(string $slug, string $username, #[\SensitiveParameter] string $password, string $address): ?array
     {
         $now = time();
         $bucket = hash('sha256', $slug . "\0" . $address);
@@ -35,11 +41,12 @@ final class ClubAccess
         if ((int) $count->fetchColumn() > 10) {
             throw new RuntimeException('login_rate_limited');
         }
-        $lookup = $this->pdo->prepare('SELECT id, access_password_hash, auth_version FROM tenants
-            WHERE slug = ? AND is_active = 1');
-        $lookup->execute([$slug]);
-        $tenant = $lookup->fetch();
-        $hash = is_array($tenant) ? $tenant['access_password_hash'] : null;
+        $lookup = $this->pdo->prepare('SELECT t.id AS tenant_id, t.auth_version, u.id AS user_id, u.password_hash, u.password_version
+            FROM tenants t JOIN app_users u ON u.tenant_id = t.id
+            WHERE t.slug = ? AND t.is_active = 1 AND u.username = ?');
+        $lookup->execute([$slug, $username]);
+        $account = $lookup->fetch();
+        $hash = is_array($account) ? $account['password_hash'] : null;
         // Perform a real hash comparison even for unknown/unconfigured tenants.
         $candidate = is_string($hash) ? $hash : '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
         $verified = password_verify($password, $candidate);
@@ -48,27 +55,29 @@ final class ClubAccess
         }
         $token = bin2hex(random_bytes(32));
         $expires = $now + self::SESSION_SECONDS;
-        $insert = $this->pdo->prepare('INSERT INTO auth_sessions (token_hash, tenant_id, auth_version, expires_at)
-            VALUES (?, ?, ?, ?)');
-        $insert->execute([hash('sha256', $token), $tenant['id'], $tenant['auth_version'], $expires]);
+        $insert = $this->pdo->prepare('INSERT INTO auth_sessions (token_hash, tenant_id, auth_version, user_id, password_version, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)');
+        $insert->execute([hash('sha256', $token), $account['tenant_id'], $account['auth_version'], $account['user_id'], $account['password_version'], $expires]);
         $this->pdo->prepare('DELETE FROM auth_login_limits WHERE bucket_key = ? OR window_started_at < ?')
             ->execute([$bucket, $now - 86400]);
         $this->pdo->prepare('DELETE FROM auth_sessions WHERE expires_at <= ?')->execute([$now]);
-        return ['token' => $token, 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', $expires), 'tenant' => $slug];
+        return ['token' => $token, 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', $expires), 'tenant' => $slug, 'username' => $username];
     }
 
-    /** @return array{tenant: string, expiresAt: string}|null */
+    /** @return array{tenant: string, username: string, expiresAt: string}|null */
     public function session(string $slug, string $token): ?array
     {
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
             return null;
         }
-        $query = $this->pdo->prepare('SELECT s.expires_at FROM auth_sessions s
+        $query = $this->pdo->prepare('SELECT s.expires_at, u.username FROM auth_sessions s
             JOIN tenants t ON t.id = s.tenant_id AND t.auth_version = s.auth_version
+            JOIN app_users u ON u.id = s.user_id AND u.tenant_id = t.id AND u.password_version = s.password_version
             WHERE s.token_hash = ? AND t.slug = ? AND t.is_active = 1 AND s.expires_at > ?');
         $query->execute([hash('sha256', $token), $slug, time()]);
-        $expires = $query->fetchColumn();
-        return $expires === false ? null : ['tenant' => $slug, 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', (int) $expires)];
+        $row = $query->fetch();
+        return $row === false ? null : ['tenant' => $slug, 'username' => $row['username'],
+            'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', (int) $row['expires_at'])];
     }
 
     public function logout(string $token): void

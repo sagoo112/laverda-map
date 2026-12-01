@@ -93,7 +93,7 @@ das interne Play-Test-AAB die Umgebung **preview** wählen. Als Geltungsbereich
 | `EXPO_PUBLIC_PRIVACY_POLICY_URL` | Öffentliche HTTPS-Adresse der App-Datenschutzerklärung | Plain text   |
 
 Falls du die API-Adresse überschreibst, gib die HTTPS-Adresse ohne Route an. Der
-Build mit Clubpasswort benötigt die API für die Anmeldung. Die Testversion mit
+Build mit App-Passwort benötigt die API für die Anmeldung. Die Testversion mit
 öffentlichem Online-Verzeichnis nutzt die [öffentliche Leseroute](../api/README.md#online-modus-der-play-store-testversion).
 
 Die Maps-Variable muss **Sensitive** oder **Plain text** sein, damit auch die
@@ -104,7 +104,7 @@ seinen Schutz übernehmen die Google-Beschränkungen aus Schritt 4.
 Lokale `.env`-Dateien werden nicht hochgeladen. Das Startskript für Cloud-Builds
 bricht bei fehlender Android-Maps-Konfiguration oder einer ungültigen optionalen
 API-Adresse ab. Ohne Kontaktadresse bleibt der bisherige
-Kontakt-Platzhalter aktiv. DB-Passwörter und Clubpasswort niemals als
+Kontakt-Platzhalter aktiv. DB-Passwörter und App-Passwort niemals als
 App-Build-Variablen hinterlegen.
 
 ## 4. Android-Test bauen und Google Maps freigeben
@@ -253,7 +253,7 @@ Für eine App, die ausschliesslich im internen Test aktiv ist, entfällt nach de
 Google-Dokumentation das separate Formular **Datensicherheit**. Vor einem geschlossenen oder
 offenen Test oder dem Produktionsrelease die Angaben für das tatsächlich eingesetzte SDK und
 die aktiven Datenflüsse prüfen. Dazu gehören Google Maps, der optionale Online-Abruf, die
-Weitergabe an die Mail-App und gegebenenfalls die Anmeldung mit dem Clubpasswort. Der
+Weitergabe an die Mail-App und gegebenenfalls die Anmeldung mit dem persönlichen Clubkonto. Der
 Standort aus **Near me** bleibt nach dem geprüften App-Code für
 die Entfernungssortierung im Arbeitsspeicher auf dem Gerät. Googles Maps-Dokumentation beschreibt
 die jeweils neueste SDK-Version. Das getestete AAB enthält Maps SDK **19.1.0**, deshalb die

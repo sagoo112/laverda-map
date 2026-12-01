@@ -70,7 +70,7 @@ Ein **Development Build** ist die installierte Android-App mit unseren nativen M
 
 - Node.js 24.13+ und npm.
 - Android Studio mit Android SDK, Platform-Tools und passendem JDK. Unter **Settings → Languages & Frameworks → Android SDK** die **Android SDK Location** nachsehen.
-- Portable PHP-/MariaDB-Programme und ein eingerichtetes Clubpasswort: siehe [API-Anleitung](../api/LOCAL-DEVELOPMENT.md).
+- Portable PHP-/MariaDB-Programme und ein eingerichtetes App-Passwort: siehe [API-Anleitung](../api/LOCAL-DEVELOPMENT.md).
 - Am Handy Entwickleroptionen und USB-Debugging aktivieren, Daten-USB-Kabel anschliessen und die RSA-Zugriffsanfrage dieses PCs erlauben.
 
 Im App-Ordner prüfen:
@@ -104,7 +104,7 @@ Beim Maps-Wert den bereits eingerichteten echten Schlüssel behalten. In Google 
 
 Auf dem Handy bedeutet `127.0.0.1` das Handy selbst. Erst die USB-Weiterleitung aus Abschnitt 5 verbindet dessen Port 8080 mit dem PC. Die API-Adresse ohne `/health` oder `/api/v1/...` eintragen.
 
-Client-Werte sind aus einem Build lesbar. DB-Passwörter und Clubpasswort gehören in die Serverkonfiguration.
+Client-Werte sind aus einem Build lesbar. DB-Passwörter und App-Passwort gehören in die Serverkonfiguration.
 
 Eine geänderte API-Adresse erfordert einen Metro-Neustart. Änderungen an Maps-Schlüssel, Icon, nativen Plugins oder Paketen brauchen zusätzlich einen neuen nativen Build. Falls in deinem Terminal `EXPO_NO_DOTENV=1` gesetzt ist, wird `.env.local` nicht geladen; diese bewusst gesetzte Testoption vor normaler Entwicklung entfernen.
 

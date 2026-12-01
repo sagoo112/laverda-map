@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS app_users (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT UNSIGNED NOT NULL,
+    username VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    password_version BIGINT UNSIGNED NOT NULL DEFAULT 1,
+    UNIQUE KEY uq_app_username (tenant_id, username),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+ALTER TABLE auth_sessions
+    ADD COLUMN IF NOT EXISTS user_id BIGINT UNSIGNED NULL,
+    ADD COLUMN IF NOT EXISTS password_version BIGINT UNSIGNED NULL;

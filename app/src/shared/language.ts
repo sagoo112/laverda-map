@@ -10,14 +10,14 @@ const german: Readonly<Record<string, string>> = {
   Language: "Sprache",
   "Laverda logo": "Laverda-Logo",
   "Welcome to Laverda": "Willkommen bei Laverda",
-  "Enter the club password to access the directory.":
-    "Gib das Clubpasswort ein, um das Verzeichnis zu öffnen.",
+  "Sign in with your club account.": "Melde dich mit deinem Clubkonto an.",
   "Checking access": "Zugang wird geprüft",
   "Verify access": "Zugang prüfen",
   "Sign out": "Abmelden",
   "An API address must be configured before signing in.":
     "Für die Anmeldung muss eine API-Adresse eingerichtet sein.",
-  "Club password": "Clubpasswort",
+  Username: "Benutzername",
+  Password: "Passwort",
   "Signing in…": "Anmeldung läuft…",
   "Sign in": "Anmelden",
   "Access is checked by the server. An internet connection is required.":
@@ -28,7 +28,7 @@ const german: Readonly<Record<string, string>> = {
     "Verbinde dich mit der API und versuche die Zugangsprüfung erneut.",
   "Saved sign-in could not be read. Please sign in again.":
     "Die gespeicherte Anmeldung konnte nicht gelesen werden. Melde dich erneut an.",
-  "Incorrect club password.": "Das Clubpasswort ist falsch.",
+  "Incorrect username or password.": "Benutzername oder Passwort ist falsch.",
   "Too many attempts. Please try again in 15 minutes.":
     "Zu viele Versuche. Probiere es in 15 Minuten erneut.",
   "Sign-in failed. Check the API connection and try again.":

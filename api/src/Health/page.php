@@ -88,7 +88,7 @@ $passed = count(array_filter($report['checks'], static fn (array $check): bool =
 
       <aside class="scope-note">
         <span class="note-icon" aria-hidden="true">i</span>
-        <div><h2>Was wird hier geprüft?</h2><p>Verbindung und lesbarer Zugriff auf die benötigten Tabellen. Ortsinhalte, ein gesetztes Clubpasswort, Karten und Mailzustellung werden hier nicht geprüft. Diese Seite zeigt keine historische Verfügbarkeit.</p></div>
+        <div><h2>Was wird hier geprüft?</h2><p>Verbindung und lesbarer Zugriff auf die benötigten Tabellen. Ortsinhalte, ein gesetztes App-Passwort, Karten und Mailzustellung werden hier nicht geprüft. Diese Seite zeigt keine historische Verfügbarkeit.</p></div>
       </aside>
       <noscript><p class="noscript-note">Automatische Aktualisierung benötigt JavaScript. Über „Jetzt prüfen“ kannst du die Seite erneut laden.</p></noscript>
     </main>

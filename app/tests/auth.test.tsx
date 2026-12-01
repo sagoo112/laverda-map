@@ -38,6 +38,7 @@ const request = jest.mocked(requestJson);
 const clients: QueryClient[] = [];
 const session = {
   tenant: "laverda",
+  username: "anna",
   token: "a".repeat(64),
   expiresAt: new Date(Date.now() + 3600000).toISOString(),
 };
@@ -84,26 +85,34 @@ test("the app entry point displays the password gate before mounting the directo
       <Content />
     </Providers>,
   );
-  expect(await screen.findByLabelText("Club password")).toBeTruthy();
+  expect(await screen.findByLabelText("Password")).toBeTruthy();
   expect(screen.queryByText("Protected directory")).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });
 test("incorrect password never unlocks or persists credentials", async () => {
   request.mockRejectedValue(new ApiError(401));
   await mount();
-  await fireEvent.changeText(await screen.findByLabelText("Club password"), "wrong");
+  await fireEvent.changeText(await screen.findByLabelText("Username"), "anna");
+  await fireEvent.changeText(await screen.findByLabelText("Password"), "wrong");
   await fireEvent.press(screen.getByText("Sign in"));
-  expect(await screen.findByText("Incorrect club password.")).toBeTruthy();
+  expect(await screen.findByText("Incorrect username or password.")).toBeTruthy();
   expect(screen.queryByText("Protected directory")).toBeNull();
   expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
-  expect(screen.getByLabelText("Club password").props.value).toBe("");
+  expect(screen.getByLabelText("Password").props.value).toBe("");
 });
 test("verified login stores only the token and logout hides the directory", async () => {
   request.mockResolvedValueOnce(session).mockResolvedValue({ status: "ok" });
   await mount();
-  await fireEvent.changeText(await screen.findByLabelText("Club password"), "club passphrase");
+  await fireEvent.changeText(await screen.findByLabelText("Username"), "anna");
+  await fireEvent.changeText(await screen.findByLabelText("Password"), "club passphrase");
   await fireEvent.press(screen.getByText("Sign in"));
   expect(await screen.findByText("Protected directory")).toBeTruthy();
+  expect(request).toHaveBeenCalledWith(
+    expect.stringContaining("/auth/login"),
+    expect.objectContaining({
+      body: JSON.stringify({ username: "anna", password: "club passphrase" }),
+    }),
+  );
   expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
     expect.any(String),
     session.token,

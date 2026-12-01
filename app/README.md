@@ -4,7 +4,7 @@ Expo SDK 57, React Native 0.86, React 19 und TypeScript.
 
 ## Funktionen
 
-- Die App öffnet das Verzeichnis nach der Anmeldung mit dem Clubpasswort. Standardmässig lädt sie die mitgelieferten Daten.
+- Die App öffnet das Verzeichnis nach der Anmeldung mit Benutzername und Passwort. Standardmässig lädt sie die mitgelieferten Daten.
 - Explore mit Karte/Liste, gemeinsamer Suche, Filtern, Favoriten und optionaler Entfernungssortierung.
 - Club-Marker verwenden das Laverda-Logo; andere Kategorien behalten ihre eigenen Symbole. Nur tatsächliche/ungefähre Zielorte erhalten Marker; Länderzentren und Online-Ressourcen bleiben in der Liste.
 - Resources für Blogs, Foren und Register; Club-Seite mit Kontakt und Eintragsvorschlägen.
@@ -44,13 +44,13 @@ Ungetrackte `.env.local` oder Build-Umgebung:
 | `EXPO_PUBLIC_CONTACT_EMAIL`      | Echte Empfängeradresse für Kontakt und Vorschläge                           |
 | `EXPO_PUBLIC_PRIVACY_POLICY_URL` | Optionale öffentliche HTTPS-Adresse der Datenschutzerklärung im Club-Tab    |
 
-Diese Werte sind Client-Konfiguration, keine Serverpasswörter. Clubpasswort und DB-Zugang gehören niemals in `EXPO_PUBLIC_*`, App-Code oder Git. Die Android-Kennung lautet `ch.laverdaclub.map`. iOS verwendet Apple Maps. Google Maps benötigt ein eingerichtetes Cloud-Projekt, Maps SDK for Android, passende Schlüsselbeschränkungen und gegebenenfalls Abrechnung.
+Diese Werte sind Client-Konfiguration, keine Serverpasswörter. App-Passwort und DB-Zugang gehören niemals in `EXPO_PUBLIC_*`, App-Code oder Git. Die Android-Kennung lautet `ch.laverdaclub.map`. iOS verwendet Apple Maps. Google Maps benötigt ein eingerichtetes Cloud-Projekt, Maps SDK for Android, passende Schlüsselbeschränkungen und gegebenenfalls Abrechnung.
 
 Ohne Kontaktadresse steht sichtbar `kontakt@example.org`. Der Mail-Entwurf hat dann absichtlich keinen Empfänger. Erst nach Eintragen einer echten Adresse und Neustart/Neu-Bundling geht er an den Club.
 
 ## Datenquelle
 
-Die Anmeldung und die Prüfung gespeicherter Sitzungen benötigen eine Verbindung zur API und ein [eingerichtetes Clubpasswort](../api/README.md#clubpasswort-einrichten). Nach der Anmeldung lässt sich unter **Club → Settings → Use online API** zwischen der lokalen `places.json` und der geschützten API umschalten. Standard ist die lokale Liste.
+Die Anmeldung und die Prüfung gespeicherter Sitzungen benötigen eine Verbindung zur API und ein [eingerichtetes App-Konto](../api/README.md#app-benutzer-einrichten). Nach der Anmeldung lässt sich unter **Club → Settings → Use online API** zwischen der lokalen `places.json` und der geschützten API umschalten. Standard ist die lokale Liste.
 
 Die mitgelieferte `src/data/places.json` entsteht aus den Einträgen mit `visibility=public` in `api/places.json`. Nach redaktionellen Änderungen `npm.cmd run data:generate` ausführen und einen neuen App-Build erstellen. Die App speichert Favoriten-IDs und die Quellenwahl auf dem Gerät. API-Antworten bleiben im Arbeitsspeicher.
 
@@ -71,7 +71,7 @@ Das App-Icon ist in `app.json` konfiguriert: `assets/laverda-app-icon.png` (1024
 ```text
 src/app/               Provider und Navigation
 src/data/              Mitgelieferte Ortsliste
-src/features/auth/     Anmeldung für Builds mit Clubpasswort
+src/features/auth/     Anmeldung für Builds mit App-Passwort
 src/features/places/   DTO-Schema, Datenabruf, Karte, Liste, Details und Favoriten
 src/features/club/     Clubseite, Kontakt und Vorschlagsformular
 src/features/resources/ Online-Verzeichnis
@@ -84,6 +84,6 @@ src/shared/            HTTP-Client, Designsystem und sichere Links
 npm.cmd run local -- Verify
 ```
 
-`Verify` bündelt TypeScript, Lint, Tests, Formatierung, Expo-Paketprüfung und Bundle-Export. `npm.cmd run local -- Snapshot` aktualisiert die mitgelieferte Ortsliste. Für den optionalen Live-Vertragstest der geschützten API müssen `LAVERDA_TEST_API_URL` und ein kurzlebiges `LAVERDA_TEST_TOKEN` für eine frisch importierte Testdatenbank gesetzt sein. Komponentenprüfungen verwenden Ersatzmodule für native Funktionen. Der Maestro-Smoke-Test löscht den Zustand der Testinstallation, meldet sich mit `CLUB_PASSWORD` an und prüft die lokale Liste. Verwende dafür das Passwort der Testumgebung.
+`Verify` bündelt TypeScript, Lint, Tests, Formatierung, Expo-Paketprüfung und Bundle-Export. `npm.cmd run local -- Snapshot` aktualisiert die mitgelieferte Ortsliste. Für den optionalen Live-Vertragstest der geschützten API müssen `LAVERDA_TEST_API_URL` und ein kurzlebiges `LAVERDA_TEST_TOKEN` für eine frisch importierte Testdatenbank gesetzt sein. Komponentenprüfungen verwenden Ersatzmodule für native Funktionen. Der Maestro-Smoke-Test löscht den Zustand der Testinstallation, meldet sich mit `CLUB_USERNAME` und `CLUB_PASSWORD` an und prüft die lokale Liste. Verwende dafür das Passwort der Testumgebung.
 
 Sicherheitsstand der npm-Abhängigkeiten am 18.11.2026: kompatible Updates für `shell-quote` und `zod` sind enthalten. `npm audit` meldet weiterhin 6 moderate und 62 hohe Meldungen im Abhängigkeitsbaum, keine kritische. Die angebotenen umfassenden Fixes enthalten inkompatible Expo-/React-Native-Downgrades; diese wurden nicht erzwungen. Vor einer Veröffentlichung erneut prüfen und mit einem unterstützten SDK-Upgrade abarbeiten. Erfolgreiche Funktionstests bedeuten keinen vollständig bereinigten Sicherheits-Audit.

@@ -70,13 +70,15 @@
         App-Version verfügbar.
       </p>
 
-      <h2>Anmeldung in der Version mit Clubpasswort</h2>
+      <h2>Anmeldung mit deinem Clubkonto</h2>
       <p>
-        Wenn deine Version eine Anmeldung verlangt, prüft der Club-Server das gemeinsame
-        Clubpasswort per HTTPS. Auf deinem Gerät speichert die App für die Sitzung einen zufällig
-        erzeugten Zugangscode im geschützten Android-Speicher. Der Server speichert davon einen
-        Hashwert und die Ablaufzeit. Die Sitzung gilt bis zu 24 Stunden. Die Club-API verwendet die
-        IP-Adresse zusammen mit der Clubkennung, um Anmeldeversuche für 15 Minuten zu begrenzen.
+        Wenn deine Version eine Anmeldung verlangt, übermittelt die App deinen Benutzernamen und
+        dein Passwort per HTTPS an den Club-Server. Er speichert den Benutzernamen und einen
+        gesalzenen Passwort-Hash und ordnet die Sitzung deinem Konto zu. Auf deinem Gerät speichert
+        die App für die Sitzung einen zufällig erzeugten Zugangscode im geschützten
+        Android-Speicher. Der Server speichert davon einen Hashwert und die Ablaufzeit. Die Sitzung
+        gilt bis zu 24 Stunden. Die Club-API verwendet die IP-Adresse zusammen mit der Clubkennung,
+        um Anmeldeversuche für 15 Minuten zu begrenzen.
       </p>
 
       <h2>Dein Standort bei «Near me»</h2>
