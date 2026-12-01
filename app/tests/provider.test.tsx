@@ -32,8 +32,7 @@ function Probe() {
     </>
   );
 }
-async function mount(source: "local" | "api" = "api") {
-  if (source === "api") await AsyncStorage.setItem(placesSourceKey, "api");
+async function mount() {
   const client = new QueryClient();
   clients.push(client);
   return render(
@@ -56,7 +55,8 @@ afterEach(async () => {
 test("local data opens without a network request and switching sources persists the choice", async () => {
   const user = userEvent.setup();
   request.mockResolvedValue([{ id: "live", name: "Fresh public entry", visibility: "public" }]);
-  const view = await mount("local");
+  await AsyncStorage.setItem(placesSourceKey, "local");
+  const view = await mount();
   await screen.findByText("true");
   expect(screen.getByText("local")).toBeTruthy();
   expect(screen.getByText(/Laverda Club Schweiz/i)).toBeTruthy();
@@ -70,7 +70,7 @@ test("local data opens without a network request and switching sources persists 
   await waitFor(async () => expect(await AsyncStorage.getItem(placesSourceKey)).toBe("api"));
   await view.unmount();
 
-  await mount("local");
+  await mount();
   expect(await screen.findByText("Fresh public entry")).toBeTruthy();
   await user.press(screen.getByRole("button", { name: "Switch source" }));
   expect(await screen.findByText(/Laverda Club Schweiz/i)).toBeTruthy();
@@ -88,7 +88,7 @@ test("an unavailable API leaves the manual switch back to local data available",
   expect(screen.queryByText(/The online directory is unavailable/)).toBeNull();
 });
 
-test("API data is kept in memory and never persisted", async () => {
+test("a fresh install uses the API by default and keeps the response in memory", async () => {
   request.mockResolvedValue({
     entries: [
       { id: "live", name: "Fresh public entry", visibility: "public" },

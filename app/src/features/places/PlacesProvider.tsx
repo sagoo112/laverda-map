@@ -47,7 +47,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
-  const [source, updateSource] = useState<PlacesSource>("local");
+  const [source, updateSource] = useState<PlacesSource>("api");
   const writeQueue = useRef(Promise.resolve());
   useEffect(() => {
     let active = true;
@@ -62,11 +62,11 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
           setFavorites(decodeFavorites(saved.value));
           setFavoritesReady(true);
         }
-        if (preference.status === "fulfilled" && preference.value === "api") updateSource("api");
+        if (preference.status === "fulfilled" && preference.value === "local") updateSource("local");
         if (saved.status === "rejected") {
           setStorageError("Saved places could not be loaded. Try reopening the app.");
         } else if (preference.status === "rejected") {
-          setStorageError("Could not restore the data source. Using local places.");
+          setStorageError("Could not restore the data source. Using the online directory.");
         } else if (cached.status === "rejected") {
           setStorageError("Old directory data could not be removed. Please clear app storage.");
         }

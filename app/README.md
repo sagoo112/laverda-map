@@ -4,7 +4,7 @@ Expo SDK 57, React Native 0.86, React 19 und TypeScript.
 
 ## Funktionen
 
-- Die App öffnet das Verzeichnis nach der Anmeldung mit Benutzername und Passwort. Standardmässig lädt sie die mitgelieferten Daten.
+- Die App öffnet das Verzeichnis nach der Anmeldung mit Benutzername und Passwort. Standardmässig lädt sie die Ortsliste von der Club-API.
 - Explore mit Karte/Liste, gemeinsamer Suche, Filtern, Favoriten und optionaler Entfernungssortierung.
 - Club-Marker verwenden das Laverda-Logo; andere Kategorien behalten ihre eigenen Symbole. Nur tatsächliche/ungefähre Zielorte erhalten Marker; Länderzentren und Online-Ressourcen bleiben in der Liste.
 - Resources für Blogs, Foren und Register; Club-Seite mit Kontakt und Eintragsvorschlägen.
@@ -50,7 +50,7 @@ Ohne Kontaktadresse steht sichtbar `kontakt@example.org`. Der Mail-Entwurf hat d
 
 ## Datenquelle
 
-Die Anmeldung und die Prüfung gespeicherter Sitzungen benötigen eine Verbindung zur API und ein [eingerichtetes App-Konto](../api/README.md#app-benutzer-einrichten). Nach der Anmeldung lässt sich unter **Club → Settings → Use online API** zwischen der lokalen `places.json` und der geschützten API umschalten. Standard ist die lokale Liste.
+Die Anmeldung und die Prüfung gespeicherter Sitzungen benötigen eine Verbindung zur API und ein [eingerichtetes App-Konto](../api/README.md#app-benutzer-einrichten). Nach der Anmeldung lässt sich unter **Club → Settings → Use online API** zwischen der lokalen `places.json` und der geschützten API umschalten. Ohne gespeicherte Auswahl verwendet die App die API.
 
 Die mitgelieferte `src/data/places.json` entsteht aus den Einträgen mit `visibility=public` in `api/places.json`. Nach redaktionellen Änderungen `npm.cmd run data:generate` ausführen und einen neuen App-Build erstellen. Die App speichert Favoriten-IDs und die Quellenwahl auf dem Gerät. API-Antworten bleiben im Arbeitsspeicher.
 

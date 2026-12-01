@@ -144,8 +144,8 @@ const german: Readonly<Record<string, string>> = {
     "Das Online-Verzeichnis ist nicht erreichbar. Wechsle in den Club-Einstellungen zum lokalen Verzeichnis.",
   "Saved places could not be loaded. Try reopening the app.":
     "Favoriten konnten nicht geladen werden. Öffne die App erneut.",
-  "Could not restore the data source. Using local places.":
-    "Die Datenquelle konnte nicht wiederhergestellt werden. Das lokale Verzeichnis wird verwendet.",
+  "Could not restore the data source. Using the online directory.":
+    "Die Datenquelle konnte nicht wiederhergestellt werden. Das Online-Verzeichnis wird verwendet.",
   "Old directory data could not be removed. Please clear app storage.":
     "Alte Verzeichnisdaten konnten nicht entfernt werden. Leere den App-Speicher.",
   "Device storage is unavailable. Changes may not survive a restart.":

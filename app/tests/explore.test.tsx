@@ -93,6 +93,7 @@ async function mount(child: React.ReactElement) {
 beforeEach(async () => {
   mockMapAvailable = false;
   await AsyncStorage.clear();
+  await AsyncStorage.setItem(placesSourceKey, "local");
   jest.clearAllMocks();
   jest.mocked(requestJson).mockResolvedValue(source);
 });
