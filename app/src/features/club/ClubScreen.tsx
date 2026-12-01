@@ -7,6 +7,7 @@ import PlacesStatus from "../places/PlacesStatus";
 import { Button, Icon, TextAction } from "../../shared/ui";
 import { colors, space, ui } from "../../shared/theme";
 import { openWebsite } from "../../shared/links";
+import { webUrl } from "../../shared/urls";
 import { useAuth } from "../auth/AuthProvider";
 import ProposalForm from "./ProposalForm";
 import { contactConfigured, contactEmail } from "./proposal";
@@ -18,6 +19,7 @@ export default function ClubScreen() {
   const { places, source, sourceReady, setSource } = usePlaces();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
+  const privacyPolicyUrl = webUrl(process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL?.trim());
   const insets = useSafeAreaInsets();
   const countries = new Set(
     places.map((place) => place.country).filter((country) => country !== "unknown"),
@@ -166,13 +168,21 @@ export default function ClubScreen() {
               )}
             </Text>
             <Text style={ui.body}>
-              Location is optional and used only when you choose Near me. It is never sent to this
-              API or stored by the app.
+              {t(
+                "Location is optional. When you choose Near me, the app uses your position to sort places on your device. The app does not save your position or send it to the club API.",
+              )}
             </Text>
             <Text style={ui.caption}>
               {t("Always confirm opening hours and visiting arrangements before travelling.")}
             </Text>
           </View>
+        )}
+        {privacyPolicyUrl?.startsWith("https://") && (
+          <TextAction
+            title={t("Privacy policy")}
+            icon="open-in-new"
+            onPress={() => void openWebsite(privacyPolicyUrl, language)}
+          />
         )}
       </View>
     </ScrollView>

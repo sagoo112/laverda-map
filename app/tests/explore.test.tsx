@@ -19,6 +19,7 @@ import { Alert } from "react-native";
 import * as Location from "expo-location";
 import source from "../src/data/places.json";
 import { requestJson } from "../src/shared/api";
+import * as links from "../src/shared/links";
 import { favoritesKey } from "../src/features/places/cache";
 import type { PlacesMapProps } from "../src/features/places/PlacesMap";
 
@@ -229,6 +230,29 @@ test("Club privacy information can be expanded without leaving the page", async 
   await user.press(screen.getByRole("button", { name: "Offline & privacy" }));
   expect(screen.getByText(/Location is optional/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Offline & privacy", expanded: true })).toBeTruthy();
+});
+
+test("Club links to the privacy policy only when a valid HTTPS address is configured", async () => {
+  const originalUrl = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL;
+  const openWebsite = jest.spyOn(links, "openWebsite").mockResolvedValue(undefined);
+  try {
+    process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL = "http://club.example.test/app-datenschutz.html";
+    const view = await mount(<ClubScreen />);
+    expect(screen.queryByRole("button", { name: "Privacy policy" })).toBeNull();
+    await view.unmount();
+
+    process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL = "https://club.example.test/app-datenschutz.html";
+    await mount(<ClubScreen />);
+    await userEvent.setup().press(screen.getByRole("button", { name: "Privacy policy" }));
+    expect(openWebsite).toHaveBeenCalledWith(
+      "https://club.example.test/app-datenschutz.html",
+      "en",
+    );
+  } finally {
+    if (originalUrl === undefined) delete process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL;
+    else process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL = originalUrl;
+    openWebsite.mockRestore();
+  }
 });
 
 test("Club settings switch from local data to the API and back", async () => {

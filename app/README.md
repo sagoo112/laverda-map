@@ -37,11 +37,12 @@ Android-Test nach der Einrichtung `npm run build:android:preview` verwenden.
 
 Ungetrackte `.env.local` oder Build-Umgebung:
 
-| Variable                      | Bedeutung                                                                   |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL`         | Optionale API-Origin ohne Route. Standard ist `https://api.laverdaclub.ch`. |
-| `GOOGLE_MAPS_ANDROID_API_KEY` | Auf Android-Paket und Signatur eingeschränkter Maps-SDK-Schlüssel           |
-| `EXPO_PUBLIC_CONTACT_EMAIL`   | Echte Empfängeradresse für Kontakt und Vorschläge                           |
+| Variable                         | Bedeutung                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`            | Optionale API-Origin ohne Route. Standard ist `https://api.laverdaclub.ch`. |
+| `GOOGLE_MAPS_ANDROID_API_KEY`    | Auf Android-Paket und Signatur eingeschränkter Maps-SDK-Schlüssel           |
+| `EXPO_PUBLIC_CONTACT_EMAIL`      | Echte Empfängeradresse für Kontakt und Vorschläge                           |
+| `EXPO_PUBLIC_PRIVACY_POLICY_URL` | Optionale öffentliche HTTPS-Adresse der Datenschutzerklärung im Club-Tab    |
 
 Diese Werte sind Client-Konfiguration, keine Serverpasswörter. Clubpasswort und DB-Zugang gehören niemals in `EXPO_PUBLIC_*`, App-Code oder Git. Die Android-Kennung lautet `ch.laverdaclub.map`. iOS verwendet Apple Maps. Google Maps benötigt ein eingerichtetes Cloud-Projekt, Maps SDK for Android, passende Schlüsselbeschränkungen und gegebenenfalls Abrechnung.
 
