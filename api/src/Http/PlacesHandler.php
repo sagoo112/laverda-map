@@ -9,11 +9,11 @@ use LaverdaApi\Places\PlaceRepository;
 
 final class PlacesHandler
 {
-    public static function handle(string $tenantSlug, ?string $placeId, bool $isCollection): never
+    public static function handle(string $tenantSlug, ?string $placeId): never
     {
         $repository = new PlaceRepository(Database::connect());
 
-        if ($isCollection) {
+        if ($placeId === null) {
             $places = $repository->listPublic(
                 $tenantSlug,
                 self::queryString('type'),
@@ -31,7 +31,7 @@ final class PlacesHandler
             JsonResponse::protectedData(['entries' => $places]);
         }
 
-        $place = $repository->findPublic($tenantSlug, (string) $placeId);
+        $place = $repository->findPublic($tenantSlug, $placeId);
         if ($place === null) {
             if (!$repository->hasActiveTenant($tenantSlug)) {
                 JsonResponse::send([
@@ -47,9 +47,8 @@ final class PlacesHandler
         }
 
         JsonResponse::protectedData($place);
-
-
     }
+
     private static function queryString(string $name): ?string
     {
         $value = $_GET[$name] ?? null;
@@ -57,6 +56,5 @@ final class PlacesHandler
             JsonResponse::send(['error' => 'invalid_query_parameter', 'parameter' => $name], 400);
         }
         return is_string($value) ? $value : null;
-
     }
 }

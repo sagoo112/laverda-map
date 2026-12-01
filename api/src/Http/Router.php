@@ -42,32 +42,20 @@ final class Router
         }
 
         if ($path === '/api/v1/public/laverda/places' && Config::playTestDirectoryEnabled()) {
-            PlacesHandler::handle('laverda', null, true);
+            PlacesHandler::handle('laverda', null);
         }
 
-        $tenantSlug = null;
-        $placeId = null;
-        $isCollection = false;
-
-        if (preg_match('#^/api/v1/tenants/([^/]+)/places$#', $path, $matches) === 1) {
+        if (preg_match('#^/api/v1/tenants/([^/]+)/places(?:/([^/]+))?$#', $path, $matches) === 1) {
             $tenantSlug = rawurldecode($matches[1]);
-            $isCollection = true;
-        } elseif (preg_match('#^/api/v1/tenants/([^/]+)/places/([^/]+)$#', $path, $matches) === 1) {
-            $tenantSlug = rawurldecode($matches[1]);
-            $placeId = rawurldecode($matches[2]);
-        } elseif ($path === '/api/places') {
-            // Compatibility endpoint used by the existing React Native app.
+            $placeId = isset($matches[2]) ? rawurldecode($matches[2]) : null;
+        } elseif (preg_match('#^/api/places(?:/([^/]+))?$#', $path, $matches) === 1) {
             $tenantSlug = 'laverda';
-            $isCollection = true;
-        } elseif (preg_match('#^/api/places/([^/]+)$#', $path, $matches) === 1) {
-            $tenantSlug = 'laverda';
-            $placeId = rawurldecode($matches[1]);
+            $placeId = isset($matches[1]) ? rawurldecode($matches[1]) : null;
         } else {
             JsonResponse::send(['error' => 'not_found'], 404);
         }
 
-
         AuthHandler::requireSession($tenantSlug);
-        PlacesHandler::handle($tenantSlug, $placeId, $isCollection);
+        PlacesHandler::handle($tenantSlug, $placeId);
     }
 }

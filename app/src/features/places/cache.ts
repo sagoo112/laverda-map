@@ -1,7 +1,5 @@
 import { z } from "zod";
-import type { PlaceDto } from "./schema";
 export const TENANT = "laverda";
-export type Snapshot = { entries: PlaceDto[]; fetchedAt: string | null };
 // Only used to locate and remove caches written by older app versions.
 export const cacheKey = (apiUrl: string | null) =>
   "laverda:places:v1:" + TENANT + ":" + (apiUrl ?? "bundled");

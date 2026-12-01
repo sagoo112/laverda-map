@@ -1,5 +1,5 @@
-# Historical source data
+# Projektarchiv
 
-These old datasets were moved out of active application source. They are retained
-for reference and are not imported by the API or bundled into the app.
-The authoritative seed is `api/places.json`. Do not edit the generated mobile snapshot.
+Unter `data/` liegen frühere Fassungen des Verzeichnisses. Die aktuelle redaktionelle Quelle ist [api/places.json](../api/places.json).
+
+Die [Projektüberprüfung](REVIEW.md) und der [Umsetzungsbericht](IMPLEMENTATION.md) dokumentieren den Stand vom 22. September 2026. Die aktuelle Einrichtung steht in der [Projektübersicht](../README.md).

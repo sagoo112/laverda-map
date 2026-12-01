@@ -4,9 +4,8 @@ import { FlatList, Keyboard, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { usePlaces } from "../places/PlacesProvider";
-import { filterPlaces, isOnlineResource, sortPlaces } from "../places/model";
+import { filterPlaces, isOnlineResource, onlineResourceTypes, sortPlaces } from "../places/model";
 import CategoryFilter from "../places/CategoryFilter";
-import type { PlaceType } from "../places/schema";
 import PlacesStatus from "../places/PlacesStatus";
 import PlaceCard from "../places/PlaceCard";
 import PlaceDetailsSheet from "../places/PlaceDetailsSheet";
@@ -22,10 +21,7 @@ export default function ResourcesScreen() {
   const [category, setCategory] = useState("all");
   const resources = useMemo(() => sortPlaces(places.filter(isOnlineResource)), [places]);
   const types = useMemo(
-    () =>
-      (["blog", "forum", "registry"] as PlaceType[]).filter((type) =>
-        resources.some((place) => place.type === type),
-      ),
+    () => onlineResourceTypes.filter((type) => resources.some((place) => place.type === type)),
     [resources],
   );
   const activeCategory = types.some((type) => type === category) ? category : "all";
@@ -35,7 +31,7 @@ export default function ResourcesScreen() {
   );
   const selected = results.find((place) => place.id === selectedId);
   const close = useCallback(() => setSelectedId(null), []);
-  useFocusEffect(useCallback(() => () => setSelectedId(null), []));
+  useFocusEffect(useCallback(() => close, [close]));
   return (
     <View style={ui.screen}>
       <View

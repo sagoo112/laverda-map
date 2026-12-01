@@ -3,7 +3,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -14,13 +13,7 @@ import bundledDirectory from "../../data/places.json";
 import { ApiError, API_URL, requestJson } from "../../shared/api";
 import { parseEntries } from "./schema";
 import { normalizePlaces, type Place } from "./model";
-import {
-  decodeFavorites,
-  favoritesKey,
-  TENANT,
-  removeLegacyDirectory,
-  type Snapshot,
-} from "./cache";
+import { decodeFavorites, favoritesKey, TENANT, removeLegacyDirectory } from "./cache";
 const localPlaces = normalizePlaces(parseEntries(bundledDirectory));
 const noPlaces: Place[] = [];
 export const placesSourceKey = "laverda:places-source:v1:" + TENANT;
@@ -90,11 +83,9 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     staleTime: 5 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     retry: (attempt, error) => attempt < 1 && !(error instanceof ApiError && error.status < 500),
-    queryFn: async ({ signal }): Promise<Snapshot> => {
-      const entries = parseEntries(
-        await requestJson("/api/v1/tenants/" + TENANT + "/places", { signal }),
-      ).filter((entry) => entry.visibility === "public");
-      return { entries, fetchedAt: new Date().toISOString() };
+    queryFn: async ({ signal }) => {
+      const response = await requestJson("/api/v1/tenants/" + TENANT + "/places", { signal });
+      return normalizePlaces(parseEntries(response));
     },
   });
   const setSource = (next: PlacesSource) => {
@@ -124,10 +115,6 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => {
     if (ready && source === "api") void refetch();
   }, [refetch, ready, source]);
-  const apiPlaces = useMemo(
-    () => (query.data ? normalizePlaces(query.data.entries) : noPlaces),
-    [query.data],
-  );
   let apiError = query.error?.message ?? null;
   if (query.fetchStatus === "paused") {
     apiError = "Connect to the internet or switch to local places in Club settings.";
@@ -135,10 +122,11 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     apiError = "The online directory is unavailable. Switch to local places in Club settings.";
   }
   const value: PlacesContextValue = {
-    places: source === "local" ? localPlaces : apiPlaces,
+    places: source === "local" ? localPlaces : (query.data ?? noPlaces),
     loading: source === "api" && query.isFetching,
     error: source === "api" ? apiError : null,
-    cachedAt: source === "api" ? (query.data?.fetchedAt ?? null) : null,
+    cachedAt:
+      source === "api" && query.dataUpdatedAt ? new Date(query.dataUpdatedAt).toISOString() : null,
     source,
     sourceReady: ready,
     setSource,

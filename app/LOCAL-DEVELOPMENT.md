@@ -110,15 +110,14 @@ Eine geänderte API-Adresse erfordert einen Metro-Neustart. Änderungen an Maps-
 
 ## 4. Fenster 1: API und Datenbank starten
 
-Für die mitgelieferte Liste kannst du direkt zu Schritt 5 gehen. Für den Test der Online-Datenquelle starte die lokale API mit freigegebener Leseroute.
+Die App benötigt die API bereits zur Anmeldung. Starte für den USB-Test die lokale API und MariaDB.
 
 ```powershell
 Set-Location "C:\Users\sagoo\OneDrive\workspace\laverda-app"
-$env:PLAY_TEST_PUBLIC_DIRECTORY = '1'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 Start
 ```
 
-Der Startbefehl wartet auf `Healthy`. Falls die lokale API schon läuft, starte sie mit `Restart` anstelle von `Start`, damit sie die Einstellung übernimmt.
+Der Startbefehl wartet auf `Healthy`. Beim ersten Test anschliessend mit `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\api\scripts\local.ps1 SetPassword` aus dem Projektstamm ein lokales App-Konto einrichten.
 
 ## 5. Fenster 2: USB-Verbindung und Metro
 
@@ -168,13 +167,13 @@ Ein neues Launcher-Icon erscheint erst mit der neu installierten APK; JavaScript
 
 ## 7. Auf dem Handy testen
 
-1. App öffnen und Liste und Suche mit der mitgelieferten Ortsliste prüfen.
+1. App öffnen, mit dem lokalen App-Konto anmelden und Liste und Suche prüfen.
 2. Karte zoomen, verschieben und Marker öffnen. Club-Marker zeigen das Laverda-Logo.
 3. Favorit setzen und nach dem Neustart kontrollieren.
-4. Falls die lokale API läuft, unter **Club → Settings → Use online API** umschalten. Prüfen, dass die Auswahl nach einem Neustart erhalten bleibt, und wieder zur lokalen Liste wechseln.
+4. Unter **Club → Einstellungen → Online-API verwenden** zur mitgelieferten Liste wechseln. Prüfen, dass die Auswahl nach einem Neustart erhalten bleibt, und die Online-API wieder einschalten.
 5. Vorschlagsformular ausfüllen, Mailentwurf öffnen und zur App zurückkehren. Formularzustand prüfen.
 
-**Lokale Datenquelle prüfen:** Die API-Anleitung enthält einen angemeldeten Abruf direkt aus MariaDB. `.env.local` muss auf die lokale Origin zeigen. Die App enthält keine eingebauten Offline-Ortsdaten mehr; bereits geladene Daten können während einer Sitzung aber im Arbeitsspeicher liegen. Eine sichtbare Liste allein beweist deshalb keinen neuen Abruf. App aktualisieren beziehungsweise erneut öffnen und parallel in einem zusätzlichen Fenster das Log beobachten:
+Für den Test des API-Abrufs muss `.env.local` auf die lokale API zeigen. Unter **Club → Einstellungen** die Online-API einschalten, auf **Aktualisieren** tippen und parallel in einem zusätzlichen Fenster das Serverlog beobachten:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ..\api\scripts\local.ps1 Logs -Follow
@@ -249,7 +248,7 @@ npm.cmd run local -- Start -ClearCache
 | `Could not find device with name: <Seriennummer>`                | Den aktuellen Helfer verwenden: Er ordnet die Seriennummer dem Expo-Gerätenamen zu. Für manuelle Expo-Aufrufe `--device` ohne Wert zur Auswahl verwenden, statt eine ADB-Seriennummer zu übergeben.                                          |
 | `--port and --no-bundler are mutually exclusive`                 | `--port` beim `run:android` weglassen; nur Metro bekommt `--port 8081`.                                                                                                                                                                      |
 | `NoRouteToHost`, `unexpected end of stream`, leere Serverauswahl | API-Health und fertigen Metro-Start prüfen. Richtige Seriennummer und beide USB-Weiterleitungen kontrollieren, dann erneut `a` bei Metro. Keine alte WLAN-IP verwenden.                                                                      |
-| Health gut, Online-Verzeichnis fehlt                             | API-Adresse und Freigabe der Leseroute aus Schritt 4 prüfen.                                                                                                                                                                                 |
+| Health gut, Online-Verzeichnis fehlt                             | API-Adresse prüfen und die Anmeldung mit `CheckAccess` aus der API-Anleitung testen.                                                                                                                                                         |
 | Karte leer                                                       | Maps SDK, Abrechnung, Paketname, SHA-1 und Schlüsselbeschränkungen prüfen. Neuer Schlüssel braucht neuen nativen Build.                                                                                                                      |
 | `Cannot find native module`                                      | Nach nativen Paketänderungen neu bauen/installieren; eine alte APK oder Expo Go reichen nicht.                                                                                                                                               |
 | Icon bleibt alt                                                  | Prebuild und neue APK installieren. Launcher können Icons zwischenspeichern.                                                                                                                                                                 |

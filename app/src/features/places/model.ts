@@ -59,8 +59,10 @@ export function normalizePlaces(entries: PlaceDto[]): Place[] {
     });
 }
 export type MappablePlace = Place & { location: NonNullable<PlaceDto["location"]> };
+export const onlineResourceTypes: readonly PlaceType[] = ["blog", "forum", "registry"];
+
 export function isOnlineResource(place: Place): boolean {
-  return ["blog", "forum", "registry"].includes(place.type);
+  return onlineResourceTypes.includes(place.type);
 }
 export function isMappable(place: Place): place is MappablePlace {
   return !isOnlineResource(place) && !!place.location && place.location.mode !== "country-centroid";

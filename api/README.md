@@ -48,13 +48,14 @@ Wenn Plesk keine Servervariablen zulässt, `config.example.php` serverseitig nac
 
 ## Tabellen und Migrationen
 
-- `tenants`: ID, eindeutiger Slug, Name, aktiv, internen Zeitstempel, Passwort-Hash und Auth-Version.
+- `tenants`: ID, eindeutiger Slug, Name, Aktivierung, Zeitstempel und Auth-Version des Clubs.
 - `places`: Tenant + unveränderte/collision-sicher zugeteilte ID, alle bisherigen Felder, JSON-Tags, double-genaue Koordinaten und Quellreihenfolge.
 - `schema_migrations`: Dateiname, SHA-256 und Ausführungszeit.
-- `auth_sessions`: nur SHA-256 des zufälligen Tokens, Tenant, Auth-Version und Ablaufzeit.
+- `app_users`: Benutzername und gesalzener Passwort-Hash pro Clubkonto, zugehöriger Tenant und Passwortversion.
+- `auth_sessions`: Token-Hash, Tenant, Benutzer-ID, Auth- und Passwortversion sowie Ablaufzeit.
 - `auth_login_limits`: begrenzte Versuche pro Tenant und gehashter Verbindungs-IP; keine ungeprüften Proxy-Header.
 
-Migration 001 erhält case-sensitive Orts-IDs, 002 ergänzt Integrität/Zeitstempel, 003 ergänzt die Authentifizierung. Angewendete SQL-Dateien nicht ändern. MariaDB-DDL ist nicht vollständig transaktional; bestehende Datenbanken zuerst sichern. `schema.sql` allein ist nicht das vollständige aktuelle Schema.
+Migration 001 erhält case-sensitive Orts-IDs, 002 ergänzt Integrität/Zeitstempel, 003 ergänzt die Authentifizierung und 004 verknüpft Sitzungen mit App-Benutzern. Angewendete SQL-Dateien nicht ändern. MariaDB-DDL ist nicht vollständig transaktional; bestehende Datenbanken zuerst sichern. `schema.sql` allein ist nicht das vollständige aktuelle Schema.
 
 ## Einrichtung und Import
 
@@ -73,7 +74,7 @@ Für eine leere MariaDB steht der geprüfte [SQL-Erstimport](database/exports/La
 
 ## App-Benutzer einrichten
 
-Jedes Mitglied meldet sich mit seinem Benutzernamen und Passwort an. Der Club bleibt intern `laverda`. Ein bestehender Clubpasswort-Hash wird keinem Mitglied zugewiesen. Alle angelegten Konten haben Lesezugriff auf dasselbe Clubverzeichnis.
+Jeder teilnehmende Club kann ein gemeinsames App-Konto erhalten, etwa `laverda-ch` oder `laverda-it`. Die Konten im Tenant `laverda` haben Zugriff auf dasselbe Laverda-Verzeichnis. Jede Anmeldung erzeugt eine eigene Sitzung.
 
 ### Einmalig auf Hosttech
 
@@ -81,7 +82,7 @@ Jedes Mitglied meldet sich mit seinem Benutzernamen und Passwort an. Der Club bl
 2. In phpMyAdmin unter **Struktur** prüfen, dass die Tabelle `app_users` vorhanden ist. Der bestehende PHP-Datenbankbenutzer benötigt zusätzlich `SELECT` auf dieser Tabelle (siehe Berechtigungen unten).
 3. Die aktualisierten Dateien `src/Auth/ClubAccess.php`, `src/Http/AuthHandler.php` sowie `src/Health/HealthCheck.php` und `src/Health/page.php` aus `api/` an denselben relativen Stellen der bestehenden PHP-Installation hochladen. Der neue Login erwartet Benutzername und Passwort. Alte Club-Sitzungen gelten dafür nicht.
 
-### Für jedes Mitglied
+### Für jedes Clubkonto
 
 1. Im Projektstamm in PowerShell ausführen:
 
@@ -112,7 +113,7 @@ Der Ortsvertrag bleibt gleich. Filter `type`, `country`, `q` bleiben erhalten, R
 
 ### Online-Modus der Play-Store-Testversion
 
-Die Test-App liest im Online-Modus `GET /api/v1/public/laverda/places`. Nach Migration und Datenimport kann der Webmaster diese Route mit der Servervariable `PLAY_TEST_PUBLIC_DIRECTORY=1` oder in der privaten `config.local.php` mit `'PLAY_TEST_PUBLIC_DIRECTORY' => '1'` aktivieren. In der Standardeinstellung antwortet die Route mit HTTP 404.
+Frühere Testversionen ohne Anmeldung verwenden `GET /api/v1/public/laverda/places`. Nach Migration und Datenimport kann der Webmaster diese Route mit der Servervariable `PLAY_TEST_PUBLIC_DIRECTORY=1` oder in der privaten `config.local.php` mit `'PLAY_TEST_PUBLIC_DIRECTORY' => '1'` aktivieren. In der Standardeinstellung antwortet die Route mit HTTP 404.
 
 Bei Freigabe kann jeder die als `public` markierten Laverda-Einträge über diese Route lesen. Vor der Freigabe bitte die Einträge auf ihre Eignung zur öffentlichen Weitergabe prüfen.
 
